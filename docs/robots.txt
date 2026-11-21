@@ -1,0 +1,11 @@
+# Permit Google Search.
+User-agent: Googlebot
+Allow: /
+
+# Permit Bing Search
+User-agent: bingbot
+Allow: /
+
+# Deny all other crawlers by default.
+User-agent: *
+Disallow: /

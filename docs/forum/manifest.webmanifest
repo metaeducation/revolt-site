@@ -1,0 +1,71 @@
+{
+  "name": "REBOL:Revolt Forum",
+  "short_name": "REBOL:Revolt",
+  "description": "Discussing Revolt and other open source Rebol derivatives",
+  "display": "standalone",
+  "start_url": "/forum/",
+  "background_color": "#fff",
+  "theme_color": "#fff",
+  "icons": [
+    {
+      "src": "https://cdn.metaeducation.com/forum/uploads/default/optimized/1X/ae4ccad1a2789bb1e85cf5a0f52f2f1de10da26d_2_512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "https://cdn.metaeducation.com/forum/uploads/default/optimized/1X/ae4ccad1a2789bb1e85cf5a0f52f2f1de10da26d_2_512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "share_target": {
+    "action": "/forum/share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "files",
+          "accept": [
+            ".jpeg",
+            ".jpg",
+            ".png",
+            ".gif",
+            ".heic",
+            ".heif",
+            ".webp",
+            ".avif",
+            ".svg",
+            ".jxl"
+          ]
+        }
+      ]
+    }
+  },
+  "shortcuts": [
+    {
+      "name": "Create a new topic",
+      "short_name": "New Topic",
+      "url": "/forum/new-topic"
+    },
+    {
+      "name": "Inbox",
+      "short_name": "Inbox",
+      "url": "/forum/my/messages"
+    },
+    {
+      "name": "Bookmarks",
+      "short_name": "Bookmarks",
+      "url": "/forum/my/activity/bookmarks"
+    },
+    {
+      "name": "Top",
+      "short_name": "Top",
+      "url": "/forum/top"
+    }
+  ]
+}

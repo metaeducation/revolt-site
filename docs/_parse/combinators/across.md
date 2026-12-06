@@ -1,7 +1,8 @@
 ---
 title: ACROSS
-parent: Combinators
-nav_order: 4
+parent: Building Results
+grand_parent: Combinators
+nav_order: 2
 ---
 
 # ACROSS

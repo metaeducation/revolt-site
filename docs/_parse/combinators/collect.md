@@ -1,7 +1,8 @@
 ---
 title: COLLECT
-parent: Combinators
-nav_order: 5
+parent: Building Results
+grand_parent: Combinators
+nav_order: 3
 ---
 
 # COLLECT

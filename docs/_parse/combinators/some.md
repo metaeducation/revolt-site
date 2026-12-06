@@ -1,6 +1,7 @@
 ---
 title: SOME
-parent: Combinators
+parent: Looping
+grand_parent: Combinators
 nav_order: 1
 ---
 

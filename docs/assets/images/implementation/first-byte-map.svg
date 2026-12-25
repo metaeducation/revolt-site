@@ -1,0 +1,581 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 842 592" width="842" height="592" role="img">
+<title>All 256 first byte values: which start UTF-8 text, and which the interpreter uses</title>
+<rect width="842" height="592" fill="#fdfdfd"/>
+<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#555555"/><line x1="0" y1="0" x2="0" y2="6" stroke="#111111" stroke-width="3"/></pattern></defs>
+<text x="66.0" y="30" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal">_0</text>
+<text x="98.0" y="30" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal">_1</text>
+<text x="130.0" y="30" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal">_2</text>
+<text x="162.0" y="30" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal">_3</text>
+<text x="194.0" y="30" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal">_4</text>
+<text x="226.0" y="30" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal">_5</text>
+<text x="258.0" y="30" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal">_6</text>
+<text x="290.0" y="30" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal">_7</text>
+<text x="322.0" y="30" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal">_8</text>
+<text x="354.0" y="30" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal">_9</text>
+<text x="386.0" y="30" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal">_A</text>
+<text x="418.0" y="30" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal">_B</text>
+<text x="450.0" y="30" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal">_C</text>
+<text x="482.0" y="30" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal">_D</text>
+<text x="514.0" y="30" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal">_E</text>
+<text x="546.0" y="30" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal">_F</text>
+<text x="42" y="60.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">0_</text>
+<rect x="50" y="40" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="66.0" y="60.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">00</text>
+<rect x="82" y="40" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="98.0" y="60.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">01</text>
+<rect x="114" y="40" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="130.0" y="60.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">02</text>
+<rect x="146" y="40" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="162.0" y="60.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">03</text>
+<rect x="178" y="40" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="194.0" y="60.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">04</text>
+<rect x="210" y="40" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="226.0" y="60.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">05</text>
+<rect x="242" y="40" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="258.0" y="60.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">06</text>
+<rect x="274" y="40" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="290.0" y="60.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">07</text>
+<rect x="306" y="40" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="322.0" y="60.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">08</text>
+<rect x="338" y="40" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="354.0" y="60.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">09</text>
+<rect x="370" y="40" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="386.0" y="60.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">0A</text>
+<rect x="402" y="40" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="418.0" y="60.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">0B</text>
+<rect x="434" y="40" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="450.0" y="60.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">0C</text>
+<rect x="466" y="40" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="482.0" y="60.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">0D</text>
+<rect x="498" y="40" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="514.0" y="60.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">0E</text>
+<rect x="530" y="40" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="546.0" y="60.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">0F</text>
+<text x="42" y="92.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">1_</text>
+<rect x="50" y="72" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="66.0" y="92.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">10</text>
+<rect x="82" y="72" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="98.0" y="92.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">11</text>
+<rect x="114" y="72" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="130.0" y="92.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">12</text>
+<rect x="146" y="72" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="162.0" y="92.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">13</text>
+<rect x="178" y="72" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="194.0" y="92.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">14</text>
+<rect x="210" y="72" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="226.0" y="92.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">15</text>
+<rect x="242" y="72" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="258.0" y="92.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">16</text>
+<rect x="274" y="72" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="290.0" y="92.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">17</text>
+<rect x="306" y="72" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="322.0" y="92.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">18</text>
+<rect x="338" y="72" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="354.0" y="92.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">19</text>
+<rect x="370" y="72" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="386.0" y="92.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">1A</text>
+<rect x="402" y="72" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="418.0" y="92.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">1B</text>
+<rect x="434" y="72" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="450.0" y="92.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">1C</text>
+<rect x="466" y="72" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="482.0" y="92.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">1D</text>
+<rect x="498" y="72" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="514.0" y="92.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">1E</text>
+<rect x="530" y="72" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="546.0" y="92.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">1F</text>
+<text x="42" y="124.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">2_</text>
+<rect x="50" y="104" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="66.0" y="124.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">20</text>
+<rect x="82" y="104" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="98.0" y="124.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">21</text>
+<rect x="114" y="104" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="130.0" y="124.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">22</text>
+<rect x="146" y="104" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="162.0" y="124.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">23</text>
+<rect x="178" y="104" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="194.0" y="124.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">24</text>
+<rect x="210" y="104" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="226.0" y="124.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">25</text>
+<rect x="242" y="104" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="258.0" y="124.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">26</text>
+<rect x="274" y="104" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="290.0" y="124.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">27</text>
+<rect x="306" y="104" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="322.0" y="124.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">28</text>
+<rect x="338" y="104" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="354.0" y="124.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">29</text>
+<rect x="370" y="104" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="386.0" y="124.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">2A</text>
+<rect x="402" y="104" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="418.0" y="124.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">2B</text>
+<rect x="434" y="104" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="450.0" y="124.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">2C</text>
+<rect x="466" y="104" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="482.0" y="124.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">2D</text>
+<rect x="498" y="104" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="514.0" y="124.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">2E</text>
+<rect x="530" y="104" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="546.0" y="124.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">2F</text>
+<text x="42" y="156.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">3_</text>
+<rect x="50" y="136" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="66.0" y="156.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">30</text>
+<rect x="82" y="136" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="98.0" y="156.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">31</text>
+<rect x="114" y="136" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="130.0" y="156.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">32</text>
+<rect x="146" y="136" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="162.0" y="156.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">33</text>
+<rect x="178" y="136" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="194.0" y="156.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">34</text>
+<rect x="210" y="136" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="226.0" y="156.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">35</text>
+<rect x="242" y="136" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="258.0" y="156.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">36</text>
+<rect x="274" y="136" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="290.0" y="156.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">37</text>
+<rect x="306" y="136" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="322.0" y="156.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">38</text>
+<rect x="338" y="136" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="354.0" y="156.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">39</text>
+<rect x="370" y="136" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="386.0" y="156.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">3A</text>
+<rect x="402" y="136" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="418.0" y="156.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">3B</text>
+<rect x="434" y="136" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="450.0" y="156.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">3C</text>
+<rect x="466" y="136" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="482.0" y="156.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">3D</text>
+<rect x="498" y="136" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="514.0" y="156.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">3E</text>
+<rect x="530" y="136" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="546.0" y="156.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">3F</text>
+<text x="42" y="188.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">4_</text>
+<rect x="50" y="168" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="66.0" y="188.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">40</text>
+<rect x="82" y="168" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="98.0" y="188.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">41</text>
+<rect x="114" y="168" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="130.0" y="188.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">42</text>
+<rect x="146" y="168" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="162.0" y="188.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">43</text>
+<rect x="178" y="168" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="194.0" y="188.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">44</text>
+<rect x="210" y="168" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="226.0" y="188.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">45</text>
+<rect x="242" y="168" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="258.0" y="188.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">46</text>
+<rect x="274" y="168" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="290.0" y="188.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">47</text>
+<rect x="306" y="168" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="322.0" y="188.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">48</text>
+<rect x="338" y="168" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="354.0" y="188.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">49</text>
+<rect x="370" y="168" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="386.0" y="188.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">4A</text>
+<rect x="402" y="168" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="418.0" y="188.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">4B</text>
+<rect x="434" y="168" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="450.0" y="188.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">4C</text>
+<rect x="466" y="168" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="482.0" y="188.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">4D</text>
+<rect x="498" y="168" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="514.0" y="188.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">4E</text>
+<rect x="530" y="168" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="546.0" y="188.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">4F</text>
+<text x="42" y="220.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">5_</text>
+<rect x="50" y="200" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="66.0" y="220.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">50</text>
+<rect x="82" y="200" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="98.0" y="220.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">51</text>
+<rect x="114" y="200" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="130.0" y="220.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">52</text>
+<rect x="146" y="200" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="162.0" y="220.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">53</text>
+<rect x="178" y="200" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="194.0" y="220.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">54</text>
+<rect x="210" y="200" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="226.0" y="220.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">55</text>
+<rect x="242" y="200" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="258.0" y="220.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">56</text>
+<rect x="274" y="200" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="290.0" y="220.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">57</text>
+<rect x="306" y="200" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="322.0" y="220.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">58</text>
+<rect x="338" y="200" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="354.0" y="220.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">59</text>
+<rect x="370" y="200" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="386.0" y="220.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">5A</text>
+<rect x="402" y="200" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="418.0" y="220.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">5B</text>
+<rect x="434" y="200" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="450.0" y="220.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">5C</text>
+<rect x="466" y="200" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="482.0" y="220.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">5D</text>
+<rect x="498" y="200" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="514.0" y="220.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">5E</text>
+<rect x="530" y="200" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="546.0" y="220.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">5F</text>
+<text x="42" y="252.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">6_</text>
+<rect x="50" y="232" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="66.0" y="252.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">60</text>
+<rect x="82" y="232" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="98.0" y="252.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">61</text>
+<rect x="114" y="232" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="130.0" y="252.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">62</text>
+<rect x="146" y="232" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="162.0" y="252.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">63</text>
+<rect x="178" y="232" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="194.0" y="252.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">64</text>
+<rect x="210" y="232" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="226.0" y="252.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">65</text>
+<rect x="242" y="232" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="258.0" y="252.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">66</text>
+<rect x="274" y="232" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="290.0" y="252.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">67</text>
+<rect x="306" y="232" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="322.0" y="252.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">68</text>
+<rect x="338" y="232" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="354.0" y="252.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">69</text>
+<rect x="370" y="232" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="386.0" y="252.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">6A</text>
+<rect x="402" y="232" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="418.0" y="252.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">6B</text>
+<rect x="434" y="232" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="450.0" y="252.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">6C</text>
+<rect x="466" y="232" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="482.0" y="252.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">6D</text>
+<rect x="498" y="232" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="514.0" y="252.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">6E</text>
+<rect x="530" y="232" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="546.0" y="252.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">6F</text>
+<text x="42" y="284.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">7_</text>
+<rect x="50" y="264" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="66.0" y="284.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">70</text>
+<rect x="82" y="264" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="98.0" y="284.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">71</text>
+<rect x="114" y="264" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="130.0" y="284.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">72</text>
+<rect x="146" y="264" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="162.0" y="284.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">73</text>
+<rect x="178" y="264" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="194.0" y="284.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">74</text>
+<rect x="210" y="264" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="226.0" y="284.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">75</text>
+<rect x="242" y="264" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="258.0" y="284.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">76</text>
+<rect x="274" y="264" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="290.0" y="284.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">77</text>
+<rect x="306" y="264" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="322.0" y="284.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">78</text>
+<rect x="338" y="264" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="354.0" y="284.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">79</text>
+<rect x="370" y="264" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="386.0" y="284.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">7A</text>
+<rect x="402" y="264" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="418.0" y="284.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">7B</text>
+<rect x="434" y="264" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="450.0" y="284.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">7C</text>
+<rect x="466" y="264" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="482.0" y="284.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">7D</text>
+<rect x="498" y="264" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="514.0" y="284.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">7E</text>
+<rect x="530" y="264" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="546.0" y="284.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">7F</text>
+<text x="42" y="316.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">8_</text>
+<rect x="50" y="296" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="66.0" y="316.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">80</text>
+<rect x="82" y="296" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="98.0" y="316.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">81</text>
+<rect x="114" y="296" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="130.0" y="316.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">82</text>
+<rect x="146" y="296" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="162.0" y="316.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">83</text>
+<rect x="178" y="296" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="194.0" y="316.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">84</text>
+<rect x="210" y="296" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="226.0" y="316.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">85</text>
+<rect x="242" y="296" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="258.0" y="316.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">86</text>
+<rect x="274" y="296" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="290.0" y="316.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">87</text>
+<rect x="306" y="296" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="322.0" y="316.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">88</text>
+<rect x="338" y="296" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="354.0" y="316.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">89</text>
+<rect x="370" y="296" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="386.0" y="316.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">8A</text>
+<rect x="402" y="296" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="418.0" y="316.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">8B</text>
+<rect x="434" y="296" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="450.0" y="316.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">8C</text>
+<rect x="466" y="296" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="482.0" y="316.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">8D</text>
+<rect x="498" y="296" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="514.0" y="316.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">8E</text>
+<rect x="530" y="296" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="546.0" y="316.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">8F</text>
+<text x="42" y="348.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">9_</text>
+<rect x="50" y="328" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="66.0" y="348.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">90</text>
+<rect x="82" y="328" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="98.0" y="348.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">91</text>
+<rect x="114" y="328" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="130.0" y="348.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">92</text>
+<rect x="146" y="328" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="162.0" y="348.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">93</text>
+<rect x="178" y="328" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="194.0" y="348.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">94</text>
+<rect x="210" y="328" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="226.0" y="348.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">95</text>
+<rect x="242" y="328" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="258.0" y="348.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">96</text>
+<rect x="274" y="328" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="290.0" y="348.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">97</text>
+<rect x="306" y="328" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="322.0" y="348.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">98</text>
+<rect x="338" y="328" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="354.0" y="348.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">99</text>
+<rect x="370" y="328" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="386.0" y="348.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">9A</text>
+<rect x="402" y="328" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="418.0" y="348.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">9B</text>
+<rect x="434" y="328" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="450.0" y="348.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">9C</text>
+<rect x="466" y="328" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="482.0" y="348.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">9D</text>
+<rect x="498" y="328" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="514.0" y="348.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">9E</text>
+<rect x="530" y="328" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="546.0" y="348.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">9F</text>
+<text x="42" y="380.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">A_</text>
+<rect x="50" y="360" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="66.0" y="380.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">A0</text>
+<rect x="82" y="360" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="98.0" y="380.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">A1</text>
+<rect x="114" y="360" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="130.0" y="380.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">A2</text>
+<rect x="146" y="360" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="162.0" y="380.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">A3</text>
+<rect x="178" y="360" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="194.0" y="380.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">A4</text>
+<rect x="210" y="360" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="226.0" y="380.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">A5</text>
+<rect x="242" y="360" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="258.0" y="380.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">A6</text>
+<rect x="274" y="360" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="290.0" y="380.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">A7</text>
+<rect x="306" y="360" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="322.0" y="380.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">A8</text>
+<rect x="338" y="360" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="354.0" y="380.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">A9</text>
+<rect x="370" y="360" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="386.0" y="380.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">AA</text>
+<rect x="402" y="360" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="418.0" y="380.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">AB</text>
+<rect x="434" y="360" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="450.0" y="380.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">AC</text>
+<rect x="466" y="360" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="482.0" y="380.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">AD</text>
+<rect x="498" y="360" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="514.0" y="380.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">AE</text>
+<rect x="530" y="360" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="546.0" y="380.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">AF</text>
+<text x="42" y="412.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">B_</text>
+<rect x="50" y="392" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="66.0" y="412.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">B0</text>
+<rect x="82" y="392" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="98.0" y="412.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">B1</text>
+<rect x="114" y="392" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="130.0" y="412.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">B2</text>
+<rect x="146" y="392" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="162.0" y="412.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">B3</text>
+<rect x="178" y="392" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="194.0" y="412.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">B4</text>
+<rect x="210" y="392" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="226.0" y="412.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">B5</text>
+<rect x="242" y="392" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="258.0" y="412.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">B6</text>
+<rect x="274" y="392" width="32" height="32" fill="#c4c4c4" stroke="#dddddd" stroke-width="1"/>
+<text x="290.0" y="412.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal">B7</text>
+<rect x="306" y="392" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="322.0" y="412.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">B8</text>
+<rect x="338" y="392" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="354.0" y="412.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">B9</text>
+<rect x="370" y="392" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="386.0" y="412.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">BA</text>
+<rect x="402" y="392" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="418.0" y="412.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">BB</text>
+<rect x="434" y="392" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="450.0" y="412.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">BC</text>
+<rect x="466" y="392" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="482.0" y="412.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">BD</text>
+<rect x="498" y="392" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="514.0" y="412.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">BE</text>
+<rect x="530" y="392" width="32" height="32" fill="#555555" stroke="#dddddd" stroke-width="1"/>
+<text x="546.0" y="412.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">BF</text>
+<text x="42" y="444.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">C_</text>
+<rect x="50" y="424" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="66.0" y="444.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="bold">C0</text>
+<rect x="82" y="424" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="98.0" y="444.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="bold">C1</text>
+<rect x="114" y="424" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="130.0" y="444.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">C2</text>
+<rect x="146" y="424" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="162.0" y="444.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">C3</text>
+<rect x="178" y="424" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="194.0" y="444.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">C4</text>
+<rect x="210" y="424" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="226.0" y="444.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">C5</text>
+<rect x="242" y="424" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="258.0" y="444.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">C6</text>
+<rect x="274" y="424" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="290.0" y="444.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">C7</text>
+<rect x="306" y="424" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="322.0" y="444.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">C8</text>
+<rect x="338" y="424" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="354.0" y="444.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">C9</text>
+<rect x="370" y="424" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="386.0" y="444.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">CA</text>
+<rect x="402" y="424" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="418.0" y="444.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">CB</text>
+<rect x="434" y="424" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="450.0" y="444.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">CC</text>
+<rect x="466" y="424" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="482.0" y="444.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">CD</text>
+<rect x="498" y="424" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="514.0" y="444.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">CE</text>
+<rect x="530" y="424" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="546.0" y="444.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">CF</text>
+<text x="42" y="476.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">D_</text>
+<rect x="50" y="456" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="66.0" y="476.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">D0</text>
+<rect x="82" y="456" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="98.0" y="476.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">D1</text>
+<rect x="114" y="456" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="130.0" y="476.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">D2</text>
+<rect x="146" y="456" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="162.0" y="476.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">D3</text>
+<rect x="178" y="456" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="194.0" y="476.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">D4</text>
+<rect x="210" y="456" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="226.0" y="476.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">D5</text>
+<rect x="242" y="456" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="258.0" y="476.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">D6</text>
+<rect x="274" y="456" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="290.0" y="476.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">D7</text>
+<rect x="306" y="456" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="322.0" y="476.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">D8</text>
+<rect x="338" y="456" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="354.0" y="476.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">D9</text>
+<rect x="370" y="456" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="386.0" y="476.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">DA</text>
+<rect x="402" y="456" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="418.0" y="476.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">DB</text>
+<rect x="434" y="456" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="450.0" y="476.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">DC</text>
+<rect x="466" y="456" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="482.0" y="476.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">DD</text>
+<rect x="498" y="456" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="514.0" y="476.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">DE</text>
+<rect x="530" y="456" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="546.0" y="476.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">DF</text>
+<text x="42" y="508.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">E_</text>
+<rect x="50" y="488" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="66.0" y="508.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">E0</text>
+<rect x="82" y="488" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="98.0" y="508.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">E1</text>
+<rect x="114" y="488" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="130.0" y="508.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">E2</text>
+<rect x="146" y="488" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="162.0" y="508.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">E3</text>
+<rect x="178" y="488" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="194.0" y="508.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">E4</text>
+<rect x="210" y="488" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="226.0" y="508.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">E5</text>
+<rect x="242" y="488" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="258.0" y="508.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">E6</text>
+<rect x="274" y="488" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="290.0" y="508.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">E7</text>
+<rect x="306" y="488" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="322.0" y="508.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">E8</text>
+<rect x="338" y="488" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="354.0" y="508.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">E9</text>
+<rect x="370" y="488" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="386.0" y="508.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">EA</text>
+<rect x="402" y="488" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="418.0" y="508.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">EB</text>
+<rect x="434" y="488" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="450.0" y="508.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">EC</text>
+<rect x="466" y="488" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="482.0" y="508.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">ED</text>
+<rect x="498" y="488" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="514.0" y="508.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">EE</text>
+<rect x="530" y="488" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="546.0" y="508.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">EF</text>
+<text x="42" y="540.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">F_</text>
+<rect x="50" y="520" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="66.0" y="540.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">F0</text>
+<rect x="82" y="520" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="98.0" y="540.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">F1</text>
+<rect x="114" y="520" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="130.0" y="540.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">F2</text>
+<rect x="146" y="520" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="162.0" y="540.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">F3</text>
+<rect x="178" y="520" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="194.0" y="540.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#999999" text-anchor="middle" font-weight="normal">F4</text>
+<rect x="210" y="520" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="226.0" y="540.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="bold">F5</text>
+<rect x="242" y="520" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="258.0" y="540.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="bold">F6</text>
+<rect x="274" y="520" width="32" height="32" fill="#fdfdfd" stroke="#dddddd" stroke-width="1"/>
+<text x="290.0" y="540.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#111111" text-anchor="middle" font-weight="bold">F7</text>
+<rect x="306" y="520" width="32" height="32" fill="url(#hatch)" stroke="#dddddd" stroke-width="1"/>
+<text x="322.0" y="540.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">F8</text>
+<rect x="338" y="520" width="32" height="32" fill="url(#hatch)" stroke="#dddddd" stroke-width="1"/>
+<text x="354.0" y="540.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">F9</text>
+<rect x="370" y="520" width="32" height="32" fill="url(#hatch)" stroke="#dddddd" stroke-width="1"/>
+<text x="386.0" y="540.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">FA</text>
+<rect x="402" y="520" width="32" height="32" fill="url(#hatch)" stroke="#dddddd" stroke-width="1"/>
+<text x="418.0" y="540.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">FB</text>
+<rect x="434" y="520" width="32" height="32" fill="url(#hatch)" stroke="#dddddd" stroke-width="1"/>
+<text x="450.0" y="540.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">FC</text>
+<rect x="466" y="520" width="32" height="32" fill="url(#hatch)" stroke="#dddddd" stroke-width="1"/>
+<text x="482.0" y="540.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">FD</text>
+<rect x="498" y="520" width="32" height="32" fill="url(#hatch)" stroke="#dddddd" stroke-width="1"/>
+<text x="514.0" y="540.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">FE</text>
+<rect x="530" y="520" width="32" height="32" fill="url(#hatch)" stroke="#dddddd" stroke-width="1"/>
+<text x="546.0" y="540.0" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="10" fill="#fdfdfd" text-anchor="middle" font-weight="normal">FF</text>
+<rect x="51.5" y="425.5" width="29" height="29" fill="none" stroke="#111111" stroke-width="2"/>
+<rect x="83.5" y="425.5" width="29" height="29" fill="none" stroke="#111111" stroke-width="2"/>
+<rect x="211.5" y="521.5" width="29" height="29" fill="none" stroke="#111111" stroke-width="2"/>
+<rect x="243.5" y="521.5" width="29" height="29" fill="none" stroke="#111111" stroke-width="2"/>
+<rect x="275.5" y="521.5" width="29" height="29" fill="none" stroke="#111111" stroke-width="2"/>
+<rect x="179.5" y="521.5" width="29" height="29" fill="none" stroke="#111111" stroke-width="1.5" stroke-dasharray="3 2"/>
+<rect x="592" y="46" width="22" height="22" fill="#fdfdfd" stroke="#c4c4c4" stroke-width="1"/>
+<text x="624" y="57" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13" fill="#333333" text-anchor="start" font-weight="bold">Can start UTF-8 text</text>
+<text x="624" y="72" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="normal">00-7F, C2-F4</text>
+<rect x="592" y="90" width="22" height="22" fill="#c4c4c4" stroke="#c4c4c4" stroke-width="1"/>
+<text x="624" y="101" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13" fill="#333333" text-anchor="start" font-weight="bold">Readable Stub</text>
+<text x="624" y="116" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="normal">10xxxxxx, CELL bit clear</text>
+<rect x="592" y="134" width="22" height="22" fill="#555555" stroke="#c4c4c4" stroke-width="1"/>
+<text x="624" y="145" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13" fill="#333333" text-anchor="start" font-weight="bold">Readable Cell</text>
+<text x="624" y="160" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="normal">10xxxxxx, CELL bit set</text>
+<rect x="592" y="178" width="22" height="22" fill="url(#hatch)" stroke="#c4c4c4" stroke-width="1"/>
+<text x="624" y="189" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13" fill="#333333" text-anchor="start" font-weight="bold">Unreadable Cell</text>
+<text x="624" y="204" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="normal">11111xxx</text>
+<rect x="592" y="222" width="22" height="22" fill="#fdfdfd" stroke="#111111" stroke-width="2"/>
+<text x="624" y="233" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13" fill="#333333" text-anchor="start" font-weight="bold">Reserved states</text>
+<text x="624" y="254" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#333333" text-anchor="start" font-weight="bold">C0 C1</text>
+<text x="672" y="254" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#333333" text-anchor="start" font-weight="normal">Stub being freed</text>
+<text x="624" y="271" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#333333" text-anchor="start" font-weight="bold">F5</text>
+<text x="672" y="271" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#333333" text-anchor="start" font-weight="normal">Level</text>
+<text x="624" y="288" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#333333" text-anchor="start" font-weight="bold">F6</text>
+<text x="672" y="288" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#333333" text-anchor="start" font-weight="normal">free pool unit</text>
+<text x="624" y="305" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#333333" text-anchor="start" font-weight="bold">F7</text>
+<text x="672" y="305" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#333333" text-anchor="start" font-weight="normal">wild (F7 00 is END)</text>
+<rect x="592" y="329" width="22" height="22" fill="none" stroke="#111111" stroke-width="1.5" stroke-dasharray="3 2"/>
+<text x="624" y="344" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#333333" text-anchor="start" font-weight="normal">F4 starts U+100000 to</text>
+<text x="624" y="360" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#333333" text-anchor="start" font-weight="normal">U+10FFFF; once misread</text>
+<text x="624" y="376" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#333333" text-anchor="start" font-weight="normal">as a Stub</text>
+</svg>

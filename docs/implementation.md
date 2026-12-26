@@ -14,7 +14,8 @@ to read or work on the source, or borrow its techniques.
 
 | Page | What it covers |
 |---|---|
-| [Cells, Stubs, and UTF-8](/docs/implementation/cells-and-stubs/) | The two fixed-size building blocks of all data, how one header byte tells them apart from each other and from UTF-8 text, and how the C++ build checks antiform rules at compile time for free. |
+| [Cells and Stubs](/docs/implementation/cells-and-stubs/) | The two fixed-size building blocks of all data, how one header byte tells them apart from each other and from UTF-8 text, and how the C++ build checks antiform rules at compile time for free. |
+| [Flexes](/docs/implementation/flexes/) | The resizable Stubs behind every series: where their memory comes from, how they grow and shrink, and what is kept past the end of their content. |
 
 The interpreter is written in C, and also compiles as C++ with extra
 static checking provided by [Needful](https://needful.metaeducation.com).

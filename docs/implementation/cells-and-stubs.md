@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Cells, Stubs, and UTF-8
+title: Cells and Stubs
 parent: Implementation
 nav_order: 1
 permalink: /docs/implementation/cells-and-stubs/
@@ -55,7 +55,8 @@ with zero or one element doesn't need any separate memory at all: the
 element lives right in the Stub.  The same trick holds short strings.
 **link**, **misc** and **info** are general-purpose slots that each kind
 of Stub assigns its own meaning to (a symbol's info holds its built-in
-id, for instance).
+id, for instance).  Stubs that hold a series are called
+[Flexes](/docs/implementation/flexes/).
 
 Because a Stub is exactly two Cells long, the Stub pool can also hold
 **pairings**: two Cells side by side, used for values made of two values,

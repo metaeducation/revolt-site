@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img">
+<title>http://example.com scans as a 3-element PATH!.  Its first element is the CHAIN! http colon (the word http and a blank), its second element is a blank, and its third is the TUPLE! example.com.</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker></defs>
+<rect width="760" height="230" fill="#fdfdfd"/>
+<text x="120" y="40" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="22" fill="#333333" text-anchor="middle" font-weight="bold">http</text>
+<text x="205" y="40" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="22" fill="#767676" text-anchor="middle" font-weight="bold">:</text>
+<text x="290" y="40" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="22" fill="#767676" text-anchor="middle" font-weight="bold">/</text>
+<text x="395" y="40" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="22" fill="#767676" text-anchor="middle" font-weight="bold">/</text>
+<text x="500" y="40" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="22" fill="#333333" text-anchor="middle" font-weight="bold">example</text>
+<text x="572" y="40" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="22" fill="#767676" text-anchor="middle" font-weight="bold">.</text>
+<text x="640" y="40" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="22" fill="#333333" text-anchor="middle" font-weight="bold">com</text>
+<rect x="60" y="70" width="650" height="130" fill="#f8f8f8" stroke="#333333" stroke-width="1.5"/>
+<text x="76" y="92" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="13" fill="#333333" text-anchor="start" font-weight="bold">PATH!</text>
+<rect x="80" y="104" width="170" height="76" fill="#fdfdfd" stroke="#333333" stroke-width="1.5"/>
+<text x="92" y="122" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#333333" text-anchor="start" font-weight="bold">CHAIN!</text>
+<rect x="92" y="132" width="70" height="36" fill="#fdfdfd" stroke="#333333" stroke-width="1.5"/>
+<text x="127" y="155" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="13" fill="#333333" text-anchor="middle" font-weight="normal">http</text>
+<rect x="170" y="132" width="70" height="36" fill="#f3f3f3" stroke="#c4c4c4" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="205" y="155" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal" font-style="italic">blank</text>
+<rect x="300" y="132" width="80" height="36" fill="#f3f3f3" stroke="#c4c4c4" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="340" y="155" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal" font-style="italic">blank</text>
+<rect x="430" y="104" width="260" height="76" fill="#fdfdfd" stroke="#333333" stroke-width="1.5"/>
+<text x="442" y="122" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="11" fill="#333333" text-anchor="start" font-weight="bold">TUPLE!</text>
+<rect x="442" y="132" width="110" height="36" fill="#fdfdfd" stroke="#333333" stroke-width="1.5"/>
+<text x="497" y="155" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="13" fill="#333333" text-anchor="middle" font-weight="normal">example</text>
+<rect x="580" y="132" width="96" height="36" fill="#fdfdfd" stroke="#333333" stroke-width="1.5"/>
+<text x="628" y="155" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="13" fill="#333333" text-anchor="middle" font-weight="normal">com</text>
+<text x="380.0" y="222" font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#555555" text-anchor="middle" font-weight="normal">PATH! can hold CHAIN! and TUPLE!; CHAIN! can hold TUPLE!; TUPLE! holds neither.</text>
+</svg>

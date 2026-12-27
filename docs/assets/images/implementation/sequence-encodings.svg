@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 526" width="920" height="526" role="img">
+<title>Five ways a sequence Cell holds its elements.  192.168.0.1: the bytes are in the Cell's payload.  foo colon: the payload points to the symbol foo, as a WORD! would.  Group a b colon: the payload points to the group's own array, whose mirror byte remembers it was a GROUP!.  a.b: the payload points to a pairing of two Cells.  a/b/c: the payload points to a frozen array of three Cells.</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker></defs>
+<rect width="920" height="526" fill="#fdfdfd"/>
+<text x="208.0" y="40" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal">header</text>
+<text x="284.0" y="40" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal">binding</text>
+<text x="360.0" y="40" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal">payload 1</text>
+<text x="436.0" y="40" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="middle" font-weight="normal">payload 2</text>
+<text x="900" y="40" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">size, 64-bit</text>
+<text x="20" y="76" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="15" fill="#333333" text-anchor="start" font-weight="bold">192.168.0.1</text>
+<text x="20" y="92" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="start" font-weight="normal">TUPLE! of bytes</text>
+<rect x="170" y="56" width="76" height="40" fill="#f3f3f3" stroke="#333333" stroke-width="1.5"/>
+<text x="208.0" y="73" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="12" fill="#333333" text-anchor="middle" font-weight="bold">TUPLE!</text>
+<text x="208.0" y="88" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#767676" text-anchor="middle" font-weight="normal" font-style="italic"></text>
+<rect x="246" y="56" width="76" height="40" fill="#fdfdfd" stroke="#333333" stroke-width="1.5"/>
+<text x="284.0" y="81" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#555555" text-anchor="middle" font-weight="normal">unbound</text>
+<rect x="322" y="56" width="152" height="40" fill="#fdfdfd" stroke="#333333" stroke-width="1.5"/>
+<text x="398" y="81" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="12" fill="#333333" text-anchor="middle" font-weight="normal">4: C0 A8 00 01</text>
+<text x="534" y="81" font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#767676" text-anchor="start" font-weight="normal" font-style="italic">no allocation</text>
+<text x="900" y="76" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="13" fill="#333333" text-anchor="end" font-weight="bold">32</text>
+<text x="900" y="92" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">up to 15 bytes</text>
+<text x="20" y="168" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="15" fill="#333333" text-anchor="start" font-weight="bold">foo:</text>
+<text x="20" y="184" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="start" font-weight="normal">CHAIN! with a blank</text>
+<rect x="170" y="148" width="76" height="40" fill="#f3f3f3" stroke="#333333" stroke-width="1.5"/>
+<text x="208.0" y="165" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="12" fill="#333333" text-anchor="middle" font-weight="bold">CHAIN!</text>
+<text x="208.0" y="180" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#767676" text-anchor="middle" font-weight="normal" font-style="italic">blank last</text>
+<rect x="246" y="148" width="76" height="40" fill="#fdfdfd" stroke="#333333" stroke-width="1.5"/>
+<text x="284.0" y="173" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#555555" text-anchor="middle" font-weight="normal">binding</text>
+<rect x="322" y="148" width="76" height="40" fill="#fdfdfd" stroke="#333333" stroke-width="1.5"/>
+<text x="360.0" y="166" font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#555555" text-anchor="middle" font-weight="normal">symbol</text>
+<circle cx="360.0" cy="178" r="3" fill="#333333"/>
+<rect x="398" y="148" width="76" height="40" fill="#f8f8f8" stroke="#c4c4c4" stroke-width="1"/>
+<text x="436.0" y="166" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#999999" text-anchor="middle" font-weight="normal" font-style="italic">spare</text>
+<line x1="360.0" y1="178" x2="530" y2="178" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="534" y="148" width="120" height="40" fill="#f8f8f8" stroke="#c4c4c4" stroke-width="1"/>
+<text x="594" y="166" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="12" fill="#333333" text-anchor="middle" font-weight="normal">Symbol "foo"</text>
+<text x="594" y="181" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#767676" text-anchor="middle" font-weight="normal" font-style="italic">shared by every foo</text>
+<text x="900" y="168" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="13" fill="#333333" text-anchor="end" font-weight="bold">32</text>
+<text x="900" y="184" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">same as WORD!</text>
+<text x="20" y="260" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="15" fill="#333333" text-anchor="start" font-weight="bold">(a b):</text>
+<text x="20" y="276" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="start" font-weight="normal">CHAIN! with a blank</text>
+<rect x="170" y="240" width="76" height="40" fill="#f3f3f3" stroke="#333333" stroke-width="1.5"/>
+<text x="208.0" y="257" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="12" fill="#333333" text-anchor="middle" font-weight="bold">CHAIN!</text>
+<text x="208.0" y="272" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#767676" text-anchor="middle" font-weight="normal" font-style="italic">blank last</text>
+<rect x="246" y="240" width="76" height="40" fill="#fdfdfd" stroke="#333333" stroke-width="1.5"/>
+<text x="284.0" y="265" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#555555" text-anchor="middle" font-weight="normal">binding</text>
+<rect x="322" y="240" width="76" height="40" fill="#fdfdfd" stroke="#333333" stroke-width="1.5"/>
+<text x="360.0" y="258" font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#555555" text-anchor="middle" font-weight="normal">array</text>
+<circle cx="360.0" cy="270" r="3" fill="#333333"/>
+<rect x="398" y="240" width="76" height="40" fill="#f8f8f8" stroke="#c4c4c4" stroke-width="1"/>
+<text x="436.0" y="258" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#999999" text-anchor="middle" font-weight="normal" font-style="italic">index</text>
+<line x1="360.0" y1="270" x2="530" y2="270" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="534" y="240" width="120" height="40" fill="#f8f8f8" stroke="#c4c4c4" stroke-width="1"/>
+<text x="594" y="258" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="12" fill="#333333" text-anchor="middle" font-weight="normal">array of (a b)</text>
+<text x="594" y="273" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#767676" text-anchor="middle" font-weight="normal" font-style="italic">mirror byte: GROUP!</text>
+<text x="900" y="260" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="13" fill="#333333" text-anchor="end" font-weight="bold">32</text>
+<text x="900" y="276" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">+ the group's array</text>
+<text x="20" y="352" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="15" fill="#333333" text-anchor="start" font-weight="bold">a.b</text>
+<text x="20" y="368" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="start" font-weight="normal">two elements</text>
+<rect x="170" y="332" width="76" height="40" fill="#f3f3f3" stroke="#333333" stroke-width="1.5"/>
+<text x="208.0" y="349" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="12" fill="#333333" text-anchor="middle" font-weight="bold">TUPLE!</text>
+<text x="208.0" y="364" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#767676" text-anchor="middle" font-weight="normal" font-style="italic"></text>
+<rect x="246" y="332" width="76" height="40" fill="#fdfdfd" stroke="#333333" stroke-width="1.5"/>
+<text x="284.0" y="357" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#555555" text-anchor="middle" font-weight="normal">binding</text>
+<rect x="322" y="332" width="76" height="40" fill="#fdfdfd" stroke="#333333" stroke-width="1.5"/>
+<text x="360.0" y="350" font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#555555" text-anchor="middle" font-weight="normal">pairing</text>
+<circle cx="360.0" cy="362" r="3" fill="#333333"/>
+<rect x="398" y="332" width="76" height="40" fill="#f8f8f8" stroke="#c4c4c4" stroke-width="1"/>
+<text x="436.0" y="350" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#999999" text-anchor="middle" font-weight="normal" font-style="italic">spare</text>
+<line x1="360.0" y1="362" x2="530" y2="362" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="534" y="332" width="60" height="40" fill="#fdfdfd" stroke="#333333" stroke-width="1.5"/>
+<text x="564.0" y="357" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="12" fill="#333333" text-anchor="middle" font-weight="normal">a</text>
+<rect x="594" y="332" width="60" height="40" fill="#fdfdfd" stroke="#333333" stroke-width="1.5"/>
+<text x="624.0" y="357" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="12" fill="#333333" text-anchor="middle" font-weight="normal">b</text>
+<text x="594.0" y="386" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#767676" text-anchor="middle" font-weight="normal" font-style="italic">pairing: 2 Cells</text>
+<text x="900" y="352" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="13" fill="#333333" text-anchor="end" font-weight="bold">96</text>
+<text x="900" y="368" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">32 + 64</text>
+<text x="20" y="444" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="15" fill="#333333" text-anchor="start" font-weight="bold">a/b/c</text>
+<text x="20" y="460" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="start" font-weight="normal">three or more</text>
+<rect x="170" y="424" width="76" height="40" fill="#f3f3f3" stroke="#333333" stroke-width="1.5"/>
+<text x="208.0" y="441" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="12" fill="#333333" text-anchor="middle" font-weight="bold">PATH!</text>
+<text x="208.0" y="456" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#767676" text-anchor="middle" font-weight="normal" font-style="italic"></text>
+<rect x="246" y="424" width="76" height="40" fill="#fdfdfd" stroke="#333333" stroke-width="1.5"/>
+<text x="284.0" y="449" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#555555" text-anchor="middle" font-weight="normal">binding</text>
+<rect x="322" y="424" width="76" height="40" fill="#fdfdfd" stroke="#333333" stroke-width="1.5"/>
+<text x="360.0" y="442" font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#555555" text-anchor="middle" font-weight="normal">array</text>
+<circle cx="360.0" cy="454" r="3" fill="#333333"/>
+<rect x="398" y="424" width="76" height="40" fill="#f8f8f8" stroke="#c4c4c4" stroke-width="1"/>
+<text x="436.0" y="442" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#999999" text-anchor="middle" font-weight="normal" font-style="italic">index</text>
+<line x1="360.0" y1="454" x2="530" y2="454" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="534" y="424" width="80" height="40" fill="#f8f8f8" stroke="#c4c4c4" stroke-width="1"/>
+<text x="574" y="442" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="12" fill="#333333" text-anchor="middle" font-weight="normal">Stub</text>
+<text x="574" y="457" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#767676" text-anchor="middle" font-weight="normal" font-style="italic">frozen</text>
+<line x1="614" y1="444.0" x2="640" y2="444.0" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="644" y="424" width="46" height="40" fill="#fdfdfd" stroke="#333333" stroke-width="1.5"/>
+<text x="667.0" y="449" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="12" fill="#333333" text-anchor="middle" font-weight="normal">a</text>
+<rect x="690" y="424" width="46" height="40" fill="#fdfdfd" stroke="#333333" stroke-width="1.5"/>
+<text x="713.0" y="449" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="12" fill="#333333" text-anchor="middle" font-weight="normal">b</text>
+<rect x="736" y="424" width="46" height="40" fill="#fdfdfd" stroke="#333333" stroke-width="1.5"/>
+<text x="759.0" y="449" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="12" fill="#333333" text-anchor="middle" font-weight="normal">c</text>
+<text x="900" y="444" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="13" fill="#333333" text-anchor="end" font-weight="bold">96 + data</text>
+<text x="900" y="460" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="end" font-weight="normal">Cell + Stub + 3 Cells</text>
+</svg>

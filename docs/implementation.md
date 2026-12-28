@@ -18,6 +18,7 @@ to read or work on the source, or borrow its techniques.
 | [Flexes](/docs/implementation/flexes/) | The resizable Stubs behind every series: where their memory comes from, how they grow and shrink, and what is kept past the end of their content. |
 | [UTF-8 Everywhere](/docs/implementation/utf8-everywhere/) | Why all text is stored as UTF-8, how indexing by character stays cheap with a single cached position per string, how a BLOB! can share a string's bytes safely, and how other languages compare. |
 | [Sequences](/docs/implementation/sequences/) | How PATH!, CHAIN! and TUPLE! replace historical Rebol's REFINEMENT!, SET-WORD! and the rest, and the five ways a sequence is stored so that `foo:` costs no more than `foo`. |
+| [The Lifting Ladder](/docs/implementation/lifting-ladder/) | How one byte per Cell records quoting, quasiforms, antiforms and "bedrock" so that asking a value's kind (or whether it is null) is a single read, and how variables, TWEAK and Duals handle states that no value can represent. |
 
 The interpreter is written in C, and also compiles as C++ with extra
 static checking provided by [Needful](https://needful.metaeducation.com).

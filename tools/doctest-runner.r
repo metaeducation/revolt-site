@@ -21,7 +21,7 @@ Rebol [
     notes: --[
       * This is deliberately written in Ren-C, not Python: deciding whether
         a result "matches" means molding values, telling antiforms from
-        quasiforms, and telling a PANIC from a FAILURE!.  Only the
+        quasiforms, and telling a PANIC from a failure.  Only the
         interpreter can do that faithfully.
 
       * Printed output (from PRINT, PROBE, etc.) shown in a transcript is
@@ -122,8 +122,8 @@ evaluate: func [
 
     let lifted: unlift r  ; quoted if plain value, quasiform if antiform
 
-    if all [quasi? lifted, error? unquasi lifted] [
-        let e: unquasi lifted
+    if failure? unlift lifted [
+        let e: first unquasi lifted  ; ~(error)~: the error isn't lifted
         return make object! [
             outcome: 'failure
             message: form e
@@ -475,8 +475,8 @@ eval-lifted: func [return: [element? error!] source [text!]] [
 ]
 
 lookup-datatype: func [
-    "The DATATYPE! a name refers to, or NULL (with a problem added)"
-    return: [null? datatype!]
+    "The KIND! or CLASS! a name refers to, or NULL (with a problem added)"
+    return: [null? kind! class!]
     name [text!]
     problems [block!]
 ][
@@ -490,7 +490,7 @@ lookup-datatype: func [
         return null
     ]
     let value: unlift lifted
-    if not datatype? value [
+    if not any [kind? value, class? value] [
         append problems unspaced ["  " name " is not a datatype"]
         return null
     ]
@@ -523,7 +523,7 @@ run-datatype: func [return: [block!] header [object!]] [
             unspaced ["  sample " trim copy header.body " did not produce an antiform"]
         ]
     ]
-    let actual: type of unquasi lifted
+    let actual: kind of unquasi lifted  ; "antiform of" names the kind
     if actual <> heart [
         return reduce [
             unspaced ["  documented as antiform of: " mold lift heart]

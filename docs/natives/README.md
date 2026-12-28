@@ -31,6 +31,13 @@ idea shared with other functions, that explanation belongs in
 `docs/concepts/`.  The native page gets a short version and a link.  (See
 `const.md`, and where it links to Constness.)
 
+### Groups
+
+Natives that belong together go in a group: a page with `has_children:
+true` and `parent: Natives` (see `error-handling.md`), whose pages say
+`parent:` the group and `grand_parent: Natives`.  The group page has a
+table of its functions and a word on when to use which.
+
 ## The Spec
 
 The `spec:` in the front matter is copied from the `native [...]` comment

@@ -281,11 +281,12 @@ either understands the item inside or refuses it.
 
 | | What it does |
 |---|---|
-| [TRY](#try) | Turns a failure into NULL |
-| [EXCEPT](#except) | Runs a branch if there was a failure, with access to the ERROR! |
-| [RESCUE](#rescue) | Runs a block, gives back the ERROR! of a failure in it, or NULL |
-| [TRAP](#failures-dont-leak-out-of-functions) | Returns a failure from the current function |
+| [TRY](/docs/natives/try/) | Turns a failure into NULL |
+| [EXCEPT](/docs/natives/except/) | Runs a branch if there was a failure, with access to the ERROR! |
+| [RESCUE](/docs/natives/rescue/) | Runs a block, gives back the ERROR! of a failure in it, or NULL |
+| [TRAP](/docs/natives/trap/) | Returns a failure from the current function |
 | [LIFT](#keeping-one-with-lift) | Turns a failure into a quasiform you can store |
+| [REQUIRE](/docs/natives/require/) | Turns a failure into a panic |
 
 ### TRY
 

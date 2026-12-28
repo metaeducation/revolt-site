@@ -433,6 +433,9 @@ run-spec: func [return: [block!] header [object!]] [
     let spec: inside lib transcode header.body
     let dummy: ~
     let e: sys.util/recover [dummy: func spec []]  ; NULL if no panic
+    if e [  ; a `[]:` result spec is only allowed in LAMBDA
+        e: sys.util/recover [dummy: lambda spec []]
+    ]
     if e [
         return reduce [unspaced ["  documented spec is invalid: " form e]]
     ]

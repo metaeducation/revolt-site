@@ -2,7 +2,7 @@
 layout: default
 title: Infix
 parent: Concepts
-nav_order: 5
+nav_order: 6
 permalink: /docs/concepts/infix/
 ---
 

@@ -1,18 +1,14 @@
 ---
-layout: datatype
-title: FAILURE!
-parent: Antiform Types
-grand_parent: Datatypes
-nav_order: 8
-permalink: /docs/datatypes/failure/
-datatype: failure!
-antiform-of: error!
-stable: false
-summary: failure state that is escalated to a panic if not triaged
-sample: 'fail "oops"'
+layout: default
+title: Failure
+parent: Concepts
+nav_order: 5
+permalink: /docs/concepts/failure/
 ---
 
-A FAILURE! is an error being *returned*.  `FAIL` produces one from a
+# Failure
+
+A failure is an error being *returned*.  `FAIL` produces one from a
 message or an ERROR! object, and many natives return one when given
 something they can't handle:
 
@@ -34,7 +30,7 @@ apart:
 
 | | What it is | What happens | Who can deal with it |
 |---|---|---|---|
-| **Failure** | A FAILURE! value, *returned* by a function | Goes back to the caller like any result | The caller, right there |
+| **Failure** | A value *returned* by a function | Goes back to the caller like any result | The caller, right there |
 | **Panic** | An abrupt stop | Unwinds everything, back to the console (or a script's exit) | Nobody, in normal code |
 | **Crash** | The interpreter ending | No more code runs at all | Nobody |
 
@@ -179,11 +175,13 @@ assert [null = try second-or-fail [a]]
 
 ## A Failure Can't Be Ignored
 
-FAILURE! is an *unstable* [antiform](/docs/datatypes/antiforms/): the
-antiform of [ERROR!](/docs/datatypes/error/).  Unstable means it can't be
-stored in a plain variable or passed as an ordinary argument.  If a failure
-reaches anywhere it would have to be stored or skipped over, it turns into
-a panic.
+A failure is a [PACK!](/docs/datatypes/pack/), an *unstable*
+[antiform](/docs/datatypes/antiforms/) (see [What a Failure
+Is](#what-a-failure-is)).  Unstable means it can't be stored in a plain
+variable or passed as an ordinary argument.  An ordinary pack would decay
+to its first item when that happened, but a failure can't decay.  If a
+failure reaches anywhere it would have to be stored or skipped over, it
+turns into a panic.
 
 Assigning one doesn't store it.  The failure goes on, and the variable
 keeps the value it had:
@@ -222,12 +220,17 @@ or VOID! it's looking for, so an ordinary ELSE branch can't swallow it:
 fail "oops" else [<handled?>]
 ```
 
-## ERROR! and FAILURE!
+## What a Failure Is
 
-The ERROR! is the plain object: a context with an `id`, a `message`, and
-where it came from.  It can be stored, inspected, and put in lists like
-any other value.  The FAILURE! is that object in its antiform state, which
-is what makes it demand attention:
+{: .warning }
+> How failures are represented changed recently, and parts of the
+> interpreter still treat them as a special case.  What's described here is
+> the direction, but expect details to move.
+
+The [ERROR!](/docs/datatypes/error/) is the plain object: a context with an
+`id`, a `message`, and where it came from.  It can be stored, inspected,
+and put in lists like any other value.  FAIL wraps it up so that it
+demands attention:
 
 ```
 >> e: make error! "custom"
@@ -240,10 +243,39 @@ is what makes it demand attention:
 
 >> fail e
 ** Failure: custom
-
->> type of unquasi lift fail e
-== \~{error!}~\  ; antiform (datatype!)
 ```
+
+What FAIL makes is a [PACK!](/docs/datatypes/pack/) holding the error.
+A pack normally holds its items [lifted](/docs/concepts/isotopes/#the-lifting-ladder),
+as quoted or quasi forms, so that it can carry nulls and other antiforms.
+In a failure, the one item is *not* lifted: it's a plain ERROR!.  No
+ordinary pack can have that shape, so it can't be mistaken for one, and
+FAILURE? is the test for it:
+
+<!-- doctest: positive-test -->
+```
+e: make error! "custom"
+assert [failure? fail e]
+assert [pack? fail e]
+
+f: lift fail e                     ; a quasiform, storable
+assert [group! = kind of unquasi f]
+assert [error? first unquasi f]    ; the item isn't lifted
+```
+
+There's no FAILURE! type.  FAILURE? describes a pattern of pack, the way
+ANY-LIST? describes a family of types.
+
+Failures used to be the antiform of ERROR!.  That changed when objects got
+types: the antiform of an object is now a [CLASS!](/docs/datatypes/class/),
+and `error!` holds the class of all errors.  So the antiform of ERROR! is
+the *type* of an error, and a failure had to be something else.
+
+The interpreter uses the same shape, a pack with one item that isn't
+lifted, for other things that aren't values (such as an
+[alias](/docs/implementation/lifting-ladder/#duals) on its way to being
+assigned to a variable).  Each part of the system that receives a pack
+either understands the item inside or refuses it.
 
 ## Handling Failures
 
@@ -253,7 +285,7 @@ is what makes it demand attention:
 | [EXCEPT](#except) | Runs a branch if there was a failure, with access to the ERROR! |
 | [RESCUE](#rescue) | Runs a block, gives back the ERROR! of a failure in it, or NULL |
 | [TRAP](#failures-dont-leak-out-of-functions) | Returns a failure from the current function |
-| [LIFT](#keeping-one-with-lift) | Turns a failure into a quasiform ERROR! you can store |
+| [LIFT](#keeping-one-with-lift) | Turns a failure into a quasiform you can store |
 
 ### TRY
 
@@ -336,13 +368,13 @@ rescue [prnit "hello"]
 
 A plain variable can't hold a failure, but it can hold the
 [lifted](/docs/concepts/isotopes/#the-lifting-ladder) form.  LIFT gives
-a quasiform ERROR!, and UNLIFT turns it back into the failure later:
+a quasiform, and UNLIFT turns it back into the failure later:
 
 <!-- doctest: positive-test -->
 ```
 kept: lift fail "oops"
 assert [quasiform? kept]
-assert ["oops" = (unquasi kept).message]
+assert ["oops" = (first unquasi kept).message]
 assert [failure? unlift kept]
 ```
 
@@ -446,9 +478,11 @@ Older forum posts use the old names.)
 ## See Also
 
 * [ERROR!](/docs/datatypes/error/) -- the plain object
+* [PACK!](/docs/datatypes/pack/) -- what a failure is made of
 * [Isotopes](/docs/concepts/isotopes/) -- stable and unstable antiforms.
-  FAILURE! has had other names: it has been called RAISED!, and the
-  plain object has been called WARNING!
+  Failures have had other names: when they were an antiform type they
+  were called FAILURE!, and before that RAISED!, and the plain object has
+  been called WARNING!
 * [PANIC vs. RETURN FAIL: The Age of Definitional Errors](https://revolt.metaeducation.com/forum/t/panic-vs-return-fail-the-age-of-definitional-errors/1852)
   (forum, 2022; examples use older names)
 * [Rebol2's Hot Errors, Abandoned by R3-Alpha and Red](https://revolt.metaeducation.com/forum/t/rebol2s-hot-errors-abandoned-by-r3-alpha-red/2505)

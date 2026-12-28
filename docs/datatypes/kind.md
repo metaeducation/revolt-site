@@ -1,36 +1,37 @@
 ---
 layout: datatype
-title: DATATYPE!
+title: KIND!
 parent: Antiform Types
 grand_parent: Datatypes
 nav_order: 3
-permalink: /docs/datatypes/datatype/
-datatype: datatype!
+permalink: /docs/datatypes/kind/
+datatype: kind!
 antiform-of: fence!
 stable: true
-summary: the type of a value expressed as an antiform
+summary: the fundamental type of a value expressed as an antiform
 sample: "type of 1"
 ---
 
-A DATATYPE! is the type of a value.  `TYPE OF` gives one, and the words
-ending in `!` hold them:
+A KIND! is the fundamental type of a value: what it's built from, such as
+INTEGER!, TEXT! or BLOCK!.  `TYPE OF` gives one for most values, and the
+words ending in `!` hold them:
 
 ```
 >> type of 1
-== \~{integer!}~\  ; antiform (datatype!)
+== \~{integer!}~\  ; antiform (kind!)
 
 >> integer!
-== \~{integer!}~\  ; antiform (datatype!)
+== \~{integer!}~\  ; antiform (kind!)
 
 >> integer! = type of 1
 == \~okay~\  ; antiform (logic!)
 
 >> type of type of 1
-== \~{datatype!}~\  ; antiform (datatype!)
+== \~{kind!}~\  ; antiform (kind!)
 ```
 
-Being an antiform of a FENCE!, a datatype can't itself be put in a list.
-Its quasiform can, and evaluates back to the datatype:
+Being an antiform of a FENCE!, a kind can't itself be put in a list.
+Its quasiform can, and evaluates back to the kind:
 
 ```
 >> lift integer!
@@ -40,7 +41,7 @@ Its quasiform can, and evaluates back to the datatype:
 == ~{integer!}~
 
 >> type of unlift first [~{block!}~]
-== \~{datatype!}~\  ; antiform (datatype!)
+== \~{kind!}~\  ; antiform (kind!)
 ```
 
 ## Checking Types
@@ -66,7 +67,7 @@ value or panics:
 ** PANIC: ENSURE of ~{integer!}~ failed with argument of type ~{text!}~
 ```
 
-Since datatypes compare equal to themselves, `SWITCH` can dispatch on
+Since kinds compare equal to themselves, `SWITCH` can dispatch on
 one:
 
 ```
@@ -98,23 +99,44 @@ of types; see [Datatypes](/docs/datatypes/#type-constraints).
 == hello
 ```
 
-## Datatypes Are Values
+## Kinds Are Values
 
 ```
->> datatype? integer!
+>> kind? integer!
 == \~okay~\  ; antiform (logic!)
 
->> datatype? 1
+>> kind? 1
 == \~null~\  ; antiform (logic!)
 
 >> t: type of 1.5
-== \~{decimal!}~\  ; antiform (datatype!)
+== \~{decimal!}~\  ; antiform (kind!)
 
 >> t = decimal!
 == \~okay~\  ; antiform (logic!)
 ```
 
+## Kinds and Classes
+
+TYPE OF doesn't always give a kind.  An object made by deriving from a
+[CLASS!](/docs/datatypes/class/) has that class as its type, while KIND OF
+still says what it's built from.  Errors are the example:
+
+```
+>> kind of make error! "oops"
+== \~{object!}~\  ; antiform (kind!)
+
+>> (type of make error! "oops") = error!
+== \~okay~\  ; antiform (logic!)
+```
+
+So TYPE OF answers "what is this?" in the most specific way available,
+and KIND OF answers "what is it made of?".  For most values the two are
+the same.
+
+This type used to be called DATATYPE!, and DATATYPE? is now KIND?.
+
 ## See Also
 
+* [CLASS!](/docs/datatypes/class/) -- the type of a derived object
 * [Datatypes](/docs/datatypes/) -- the list of types
 * [Isotopes](/docs/concepts/isotopes/) -- the general mechanism

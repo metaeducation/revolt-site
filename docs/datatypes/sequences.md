@@ -24,10 +24,10 @@ starts with a TUPLE!:
 
 ```
 >> type of 'foo/bar.baz:mumble
-== \~{path!}~\  ; antiform (datatype!)
+== \~{path!}~\  ; antiform (kind!)
 
 >> type of second 'foo/bar.baz:mumble
-== \~{chain!}~\  ; antiform (datatype!)
+== \~{chain!}~\  ; antiform (kind!)
 ```
 
 ## Sequences Are Immutable
@@ -200,7 +200,7 @@ blank, and the TUPLE! `example.com`:
 
 ```
 >> type of 'http://example.com
-== \~{path!}~\  ; antiform (datatype!)
+== \~{path!}~\  ; antiform (kind!)
 
 >> as block! 'http://example.com
 == [http:, example.com]

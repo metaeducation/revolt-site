@@ -68,7 +68,7 @@ choice:
 
 ## Failures
 
-A FAILURE! on the left also counts as "nothing" to ELSE, but an ordinary
+A [failure](/docs/concepts/failure/) on the left also counts as "nothing" to ELSE, but an ordinary
 branch can't quietly swallow one: the failure becomes a panic unless the
 branch is a function that takes its argument as `^`.
 

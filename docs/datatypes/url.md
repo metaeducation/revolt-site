@@ -18,7 +18,7 @@ take a location, like READ, accept one:
 
 ```
 >> type of <http://example.com>
-== \~{tag!}~\  ; antiform (datatype!)
+== \~{tag!}~\  ; antiform (kind!)
 ```
 
 Without the angle brackets, `http://example.com` isn't a URL at all.
@@ -27,7 +27,7 @@ blanks in the middle, it's an ordinary PATH!:
 
 ```
 >> type of 'http://example.com
-== \~{path!}~\  ; antiform (datatype!)
+== \~{path!}~\  ; antiform (kind!)
 ```
 
 URL! itself is now the *structured* form: what DECODE-URL gives back,

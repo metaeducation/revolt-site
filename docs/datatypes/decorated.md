@@ -24,13 +24,13 @@ The undecorated value is the *heart*, and HEART OF gives its type:
 
 ```
 >> type of first ['[a b]]
-== \~{quoted!}~\  ; antiform (datatype!)
+== \~{quoted!}~\  ; antiform (kind!)
 
 >> heart of first ['[a b]]
-== \~{block!}~\  ; antiform (datatype!)
+== \~{block!}~\  ; antiform (kind!)
 
 >> heart of '@[a b]
-== \~{block!}~\  ; antiform (datatype!)
+== \~{block!}~\  ; antiform (kind!)
 ```
 
 So there's one type per decoration, not one for each combination.  In
@@ -156,13 +156,13 @@ other values too:
 
 ```
 >> type of '$x
-== \~{tied!}~\  ; antiform (datatype!)
+== \~{tied!}~\  ; antiform (kind!)
 
 >> type of '@[a b]
-== \~{pinned!}~\  ; antiform (datatype!)
+== \~{pinned!}~\  ; antiform (kind!)
 
 >> type of '^a.b
-== \~{metaform!}~\  ; antiform (datatype!)
+== \~{metaform!}~\  ; antiform (kind!)
 ```
 
 SIGIL OF says which one a value has:

@@ -7,7 +7,7 @@ nav_order: 3
 permalink: /docs/datatypes/fence/
 datatype: fence!
 summary: 'list of elements that are used in construction via MAKE'
-antiform: datatype!
+antiform: kind!
 ---
 
 A list in braces, such as `{a: 1}`.  It is new: historical Rebol used braces for strings.
@@ -26,4 +26,4 @@ assert [a = 0]
 
 See [FENCE!'s Higher Calling: WRAP](https://revolt.metaeducation.com/forum/t/fence-s-higher-calling-wrap/2613) (2025).
 
-Its antiform is [DATATYPE!](/docs/datatypes/datatype/).
+Its antiform is [KIND!](/docs/datatypes/kind/).

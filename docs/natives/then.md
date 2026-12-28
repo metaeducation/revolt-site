@@ -76,7 +76,7 @@ See [The Modes](/docs/concepts/infix/#the-modes).
 
 ## Failures Pass Through
 
-A FAILURE! on the left isn't NULL or VOID!, but the branch doesn't run for
+A [failure](/docs/concepts/failure/) on the left isn't NULL or VOID!, but the branch doesn't run for
 it either.  The failure comes out of THEN as it went in, to be handled
 further along.
 

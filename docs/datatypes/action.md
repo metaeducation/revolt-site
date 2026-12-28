@@ -40,7 +40,7 @@ answers as FRAME!:
 
 ```
 >> type of f/
-== \~{frame!}~\  ; antiform (datatype!)
+== \~{frame!}~\  ; antiform (kind!)
 ```
 
 A plain FRAME! does nothing when a word holding it is evaluated; the
@@ -73,7 +73,7 @@ and `EVAL` it to run the function:
 ]]
 
 >> type of fr
-== \~{frame!}~\  ; antiform (datatype!)
+== \~{frame!}~\  ; antiform (kind!)
 
 >> action? fr
 == \~null~\  ; antiform (logic!)
@@ -89,7 +89,7 @@ and `EVAL` it to run the function:
 
 ```
 >> type of unrun append/
-== \~{frame!}~\  ; antiform (datatype!)
+== \~{frame!}~\  ; antiform (kind!)
 
 >> action? unrun append/
 == \~null~\  ; antiform (logic!)

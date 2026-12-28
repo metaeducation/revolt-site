@@ -22,7 +22,7 @@ in order:
 ```
 
 The rules have to account for the *whole* input.  If they don't, PARSE
-gives back a [FAILURE!](/docs/datatypes/failure/):
+gives back a [failure](/docs/concepts/failure/):
 
 <!-- doctest: negative-test match="parse-incomplete" -->
 ```

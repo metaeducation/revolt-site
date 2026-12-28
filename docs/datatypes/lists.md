@@ -17,7 +17,7 @@ one:
 |---|---|---|---|
 | [`BLOCK!`](/docs/datatypes/block/) | `[a b]` | the block itself, unevaluated | [SPLICE!](/docs/datatypes/splice/) |
 | [`GROUP!`](/docs/datatypes/group/) | `(a b)` | the result of running it | [PACK!](/docs/datatypes/pack/) |
-| [`FENCE!`](/docs/datatypes/fence/) | `{a b}` | a block bound into a new context, for MAKE or EVAL | [DATATYPE!](/docs/datatypes/datatype/) |
+| [`FENCE!`](/docs/datatypes/fence/) | `{a b}` | a block bound into a new context, for MAKE or EVAL | [KIND!](/docs/datatypes/kind/) |
 
 ```
 >> [1 + 2]

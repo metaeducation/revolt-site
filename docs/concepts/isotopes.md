@@ -49,14 +49,15 @@ Eight fundamental types have antiforms, each with its own meaning:
 |---|---|---|
 | [`LOGIC!`](/docs/datatypes/logic/) | `WORD!` | `~okay~` and `~null~`: true, and the one false |
 | [`SPLICE!`](/docs/datatypes/splice/) | `BLOCK!` | items to be spliced into a list, not added as one |
-| [`DATATYPE!`](/docs/datatypes/datatype/) | `FENCE!` | the type of a value |
+| [`KIND!`](/docs/datatypes/kind/) | `FENCE!` | the type of a value |
 | [`ACTION!`](/docs/datatypes/action/) | `FRAME!` | a function that runs when its word is evaluated |
 | [`VOID!`](/docs/datatypes/void/) | `BLANK!` | no value |
 | [`TRASH!`](/docs/datatypes/trash/) | `TAG!` | an unusable value, with a note saying why |
 | [`PACK!`](/docs/datatypes/pack/) | `GROUP!` | several results at once |
-| [`FAILURE!`](/docs/datatypes/failure/) | `ERROR!` | an error that must be dealt with |
+| [`CLASS!`](/docs/datatypes/class/) | `OBJECT!` | the type of a derived object, such as an error |
 
-These eight are the *isotopic* types.  Other types, such as numbers and
+These eight are the *isotopic* types.  (A [failure](/docs/concepts/failure/)
+is not one of them: it is a PACK! holding an error, as explained there.)  Other types, such as numbers and
 strings, have no antiform and no quasiform: just the plain form and the
 quoted ones.
 
@@ -71,7 +72,7 @@ its type:
 == \~null~\  ; antiform (logic!)
 
 >> type of 1
-== \~{integer!}~\  ; antiform (datatype!)
+== \~{integer!}~\  ; antiform (kind!)
 ```
 
 But while antiforms can't be put *literally* in lists, they can be
@@ -209,7 +210,7 @@ started with, antiform or not.
 
 Antiforms come in two grades.
 
-**Stable** antiforms (LOGIC!, SPLICE!, DATATYPE!, ACTION!) can be held in
+**Stable** antiforms (LOGIC!, SPLICE!, KIND!, CLASS!, ACTION!) can be held in
 a variable and passed as an argument.  They just can't be put in a list:
 
 ```
@@ -217,10 +218,11 @@ a variable and passed as an argument.  They just can't be put in a list:
 ** PANIC: Invalid use of ~null~ antiform
 ```
 
-**Unstable** antiforms (VOID!, TRASH!, PACK!, FAILURE!) go further: they
+**Unstable** antiforms (VOID!, TRASH!, PACK!) go further: they
 can't be fetched from WORD! variables or passed as normal arguments.
 Assigning one either *decays* it to a stable value (a PACK! becomes its
-first item), unsets the variable (VOID!), or errors (FAILURE!).  They
+first item), unsets the variable (VOID!), or errors (a pack holding a
+[failure](/docs/concepts/failure/)).  They
 have to be dealt with where they are produced, or LIFTed first, or stored
 and fetched with the [`^` sigil](/docs/datatypes/metaform/), which turns
 those conversions off.
@@ -266,10 +268,10 @@ the type underneath.  HEART OF gives the underlying type:
 
 ```
 >> type of first ['[a b]]
-== \~{quoted!}~\  ; antiform (datatype!)
+== \~{quoted!}~\  ; antiform (kind!)
 
 >> heart of first ['[a b]]
-== \~{block!}~\  ; antiform (datatype!)
+== \~{block!}~\  ; antiform (kind!)
 ```
 
 To ask which fundamental type an antiform came from, lift it, take the
@@ -277,10 +279,10 @@ quasi off, and ask that:
 
 ```
 >> type of unquasi lift spread [a]
-== \~{block!}~\  ; antiform (datatype!)
+== \~{block!}~\  ; antiform (kind!)
 
 >> type of unquasi lift null
-== \~{word!}~\  ; antiform (datatype!)
+== \~{word!}~\  ; antiform (kind!)
 ```
 
 ## Why

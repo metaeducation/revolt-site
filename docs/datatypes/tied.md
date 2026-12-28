@@ -39,7 +39,7 @@ needs:
 
 ```
 >> type of $[a b]
-== \~{block!}~\  ; antiform (datatype!)
+== \~{block!}~\  ; antiform (kind!)
 ```
 
 ## Making One

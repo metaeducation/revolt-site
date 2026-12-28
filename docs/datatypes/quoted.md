@@ -20,7 +20,7 @@ A value with one or more quote marks on the front: `'foo`, `'[a b]`,
 == 'foo
 
 >> type of first ['foo]
-== \~{quoted!}~\  ; antiform (datatype!)
+== \~{quoted!}~\  ; antiform (kind!)
 ```
 
 That's how code mentions a value without running it.  `'foo` is the word
@@ -115,7 +115,7 @@ HEART OF gives the type underneath:
 
 ```
 >> heart of first [''[a]]
-== \~{block!}~\  ; antiform (datatype!)
+== \~{block!}~\  ; antiform (kind!)
 ```
 
 ## Quoting and Lifting

@@ -2,7 +2,7 @@
 layout: default
 title: Constness
 parent: Concepts
-nav_order: 6
+nav_order: 7
 permalink: /docs/concepts/constness/
 ---
 

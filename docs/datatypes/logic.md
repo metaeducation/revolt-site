@@ -23,7 +23,7 @@ antiforms of the words `okay` and `null`, and those words evaluate to them:
 == \~null~\  ; antiform (logic!)
 
 >> type of null
-== \~{logic!}~\  ; antiform (datatype!)
+== \~{logic!}~\  ; antiform (kind!)
 ```
 
 Comparisons and tests produce them:

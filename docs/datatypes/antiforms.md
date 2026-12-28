@@ -17,12 +17,12 @@ used as a signal rather than as data.
 |---|---|---|---|
 | [`LOGIC!`](/docs/datatypes/logic/) | [`WORD!`](/docs/datatypes/word/) | `~okay~` and `~null~`: true, and the one false | yes |
 | [`SPLICE!`](/docs/datatypes/splice/) | [`BLOCK!`](/docs/datatypes/block/) | items to be spliced into a list, not added as one | yes |
-| [`DATATYPE!`](/docs/datatypes/datatype/) | [`FENCE!`](/docs/datatypes/fence/) | the type of a value | yes |
+| [`KIND!`](/docs/datatypes/kind/) | [`FENCE!`](/docs/datatypes/fence/) | the type of a value | yes |
 | [`ACTION!`](/docs/datatypes/action/) | [`FRAME!`](/docs/datatypes/frame/) | a function that runs when its word is evaluated | yes |
 | [`VOID!`](/docs/datatypes/void/) | [`BLANK!`](/docs/datatypes/blank/) | no value | no |
 | [`TRASH!`](/docs/datatypes/trash/) | [`TAG!`](/docs/datatypes/tag/) | an unusable value, with a note saying why | no |
 | [`PACK!`](/docs/datatypes/pack/) | [`GROUP!`](/docs/datatypes/group/) | several results at once | no |
-| [`FAILURE!`](/docs/datatypes/failure/) | [`ERROR!`](/docs/datatypes/error/) | an error that must be dealt with | no |
+| [`CLASS!`](/docs/datatypes/class/) | [`OBJECT!`](/docs/datatypes/object/) | the type of a derived object, such as an error | yes |
 
 An antiform is written as its [quasiform](/docs/datatypes/quasiform/),
 the same value with tildes around it.  The console shows it between
@@ -35,7 +35,8 @@ backslashes, and evaluating the quasiform gives the antiform:
 
 **Stable** antiforms can be held in a variable and passed as an argument.
 **Unstable** ones can't even do that: assigning one to a plain variable
-decays it (a pack to its first item), or panics (a failure).  Only a
+decays it (a pack to its first item), or panics (a pack holding a
+[failure](/docs/concepts/failure/)).  Only a
 [`^` variable or parameter](/docs/datatypes/metaform/) holds one as it is.
 
 To put any antiform in a list, LIFT it to its quasiform, and UNLIFT to

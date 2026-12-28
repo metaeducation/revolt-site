@@ -17,7 +17,7 @@ A **quasiform** is a value written with tildes around it: `~foo~`,
 == ~foo~
 
 >> type of first [~foo~]
-== \~{quasiform!}~\  ; antiform (datatype!)
+== \~{quasiform!}~\  ; antiform (kind!)
 ```
 
 Quasiforms have two jobs:

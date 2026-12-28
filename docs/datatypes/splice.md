@@ -31,7 +31,7 @@ one item:
 == \~[a b c]~\  ; antiform (splice!)
 
 >> type of spread [a b c]
-== \~{splice!}~\  ; antiform (datatype!)
+== \~{splice!}~\  ; antiform (kind!)
 ```
 
 The intent to splice travels with the value.  So it can be held in a

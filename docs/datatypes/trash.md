@@ -158,7 +158,7 @@ continue*: ~<CONTINUE* used when no loop is providing it>~
 ```
 
 {: .note }
-> A [FAILURE!](/docs/datatypes/failure/) stored in a `^` variable can
+> A [failure](/docs/concepts/failure/) stored in a `^` variable can
 > do some of the same job (reading it plainly panics).  But it has to be
 > assigned with `^` and explicitly ignored, and it's a heavier thing to
 > keep around.  TRASH! is the lightweight "don't use this" value.

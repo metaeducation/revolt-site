@@ -110,13 +110,13 @@ of like a programming language.  All of that is here:
 
 ```
 >> type of 12-Sep-2026
-== \~{date!}~\  ; antiform (datatype!)
+== \~{date!}~\  ; antiform (kind!)
 
 >> type of %notes.txt
-== \~{file!}~\  ; antiform (datatype!)
+== \~{file!}~\  ; antiform (kind!)
 
 >> type of user@example.com
-== \~{email!}~\  ; antiform (datatype!)
+== \~{email!}~\  ; antiform (kind!)
 ```
 
 ## Where It Stands

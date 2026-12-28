@@ -2,7 +2,7 @@
 layout: default
 title: Stacklessness
 parent: Concepts
-nav_order: 8
+nav_order: 9
 permalink: /docs/concepts/stacklessness/
 ---
 

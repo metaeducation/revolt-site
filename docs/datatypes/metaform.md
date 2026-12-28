@@ -20,7 +20,7 @@ This is the sigil with the most behind it.  In ordinary code, `^` means
 
 A plain variable holds a single, ordinary value.  Assigning to one
 converts whatever arrives.  A [pack](/docs/datatypes/pack/) decays to its
-first item.  A [failure](/docs/datatypes/failure/) isn't stored at all,
+first item.  A [failure](/docs/concepts/failure/) isn't stored at all,
 and becomes a panic.  A [void](/docs/datatypes/void/) leaves the
 variable unset.
 
@@ -119,7 +119,7 @@ takes-either: func [^x [integer! pack!]] [return ^x]
 assert [pack? ^r]                           ; kept
 ```
 
-A failure can't decay to anything, so if FAILURE! isn't listed, it
+A failure can't decay to anything, so if FAILURE? isn't listed, it
 becomes a panic before the function runs:
 
 <!-- doctest: negative-test match="oops" -->
@@ -242,7 +242,7 @@ untouched:
 ## See Also
 
 * [Decorated Types](/docs/datatypes/decorated/) -- TIE, PIN and META, and the other decorations
-* [PACK!](/docs/datatypes/pack/), [FAILURE!](/docs/datatypes/failure/) and
+* [PACK!](/docs/datatypes/pack/), [failure](/docs/concepts/failure/) and
   [VOID!](/docs/datatypes/void/) -- what `^` lets through
 * [Isotopes](/docs/concepts/isotopes/) -- lifting, which `^` used to
   mean

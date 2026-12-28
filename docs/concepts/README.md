@@ -19,6 +19,7 @@ one function or one type.**
 | `evaluation.md` | What a step is, what EVAL does between steps (voids, failures, discarded values), commas, and why BLOCK! and GROUP! differ. |
 | `stacklessness.md` | Why the interpreter keeps evaluations on the heap instead of the C stack, how the trampoline and state-machine natives work, what it costs, and the provisions made for a future debugger. |
 | `definitionality.md` | RETURN, BREAK, THROW and failures belong to where they're defined, not to whatever is on the stack, so wrappers and loops built from loops (UNLESS, FOR-BOTH) work. |
+| `failure.md` | Failures, panics and crashes: errors a function returns for its caller to handle, versus problems nobody expected.  Spans FAIL, TRY, EXCEPT, RESCUE, TRAP, PANIC and CRASH, and what a failure is made of. |
 | `binding.md` | How code gets meaning from contexts, and how separately bound and unbound pieces can be composed. |
 
 The reason is discoverability.  Someone learning the language looks in
@@ -28,7 +29,7 @@ section.
 
 So an idea belongs here **even when it has a matching group of reference
 pages**.  (Some exceptions were made on request: packs are explained on
-the PACK! page, failures (with panics and crashes) on the FAILURE! page,
+the PACK! page,
 vanishing on the VOID! page, flexible logic on the LOGIC! page, and sigils on the Decorated Types page in `docs/datatypes/`, since each
 is really about one type or one family of types.  An antiform type's
 page is a natural home for the story of what that antiform is for.)  Isotopes
@@ -68,7 +69,7 @@ it.
 layout: default
 title: Constness
 parent: Concepts
-nav_order: 6
+nav_order: 7
 permalink: /docs/concepts/constness/
 ---
 ```

@@ -58,7 +58,7 @@ transcript, and is tested without needing a tag:
 | `== X` | Must equal MOLD of the result.  Lines after it, up to a blank line, are part of X (multi-line molds). |
 | `== \X\  ; antiform (...)` | The console's notation for antiforms.  The result must be an antiform whose LIFT molds as X.  An antiform shown without the backslashes (or a plain value shown with them) fails. |
 | `** PANIC: msg` | Must panic, with exactly this message. |
-| `** Failure: msg` | Must produce a FAILURE! (definitional error), with exactly this message.  A PANIC doesn't count. |
+| `** Failure: msg` | Must produce a failure (definitional error), with exactly this message.  A PANIC doesn't count. |
 | `** Id: x` | The error's id must be `x`. |
 | other `** ...` lines | Ignored (Where, Near, File, Line vary too much). |
 | anything else | Printed output.  **Not checked yet**; counted as "unchecked" in the test summary. |

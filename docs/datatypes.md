@@ -12,13 +12,13 @@ Every value has a type, and `type of` tells you which:
 
 ```
 >> type of [a b c]
-== \~{block!}~\  ; antiform (datatype!)
+== \~{block!}~\  ; antiform (kind!)
 
 >> type of 1.5
-== \~{decimal!}~\  ; antiform (datatype!)
+== \~{decimal!}~\  ; antiform (kind!)
 ```
 
-The type is itself a value (a [DATATYPE!](/docs/datatypes/datatype/)),
+The type is itself a value (a [KIND!](/docs/datatypes/kind/)),
 so it can be compared, matched against, and used to make new values:
 
 ```
@@ -97,7 +97,7 @@ empty slot after it, and `:a` with one before.
 |---|---|---|
 | [`OBJECT!`](/docs/datatypes/object/) | context of names with values | `make object! [a: 1]` |
 | [`MODULE!`](/docs/datatypes/module/) | loadable context of code and data | |
-| [`ERROR!`](/docs/datatypes/error/) | context with id, arguments, and stack origin | `make error! "oops"` |
+| [`ERROR!`](/docs/datatypes/error/) | an object of the [class](/docs/datatypes/class/) ERROR!, with id, arguments, and stack origin | `make error! "oops"` |
 | [`PORT!`](/docs/datatypes/port/) | external series, an I/O channel | |
 | [`FRAME!`](/docs/datatypes/frame/) | arguments and locals of a function state | `make frame! append/` |
 | [`LET!`](/docs/datatypes/let/) | context containing a single variable | |
@@ -134,13 +134,13 @@ for what they have in common, and the order they stack in.
 
 ```
 >> type of first ['a]
-== \~{quoted!}~\  ; antiform (datatype!)
+== \~{quoted!}~\  ; antiform (kind!)
 
 >> type of first [@a]
-== \~{pinned!}~\  ; antiform (datatype!)
+== \~{pinned!}~\  ; antiform (kind!)
 
 >> type of first [$a]
-== \~{tied!}~\  ; antiform (datatype!)
+== \~{tied!}~\  ; antiform (kind!)
 ```
 
 ## Antiforms
@@ -154,12 +154,12 @@ See [Isotopes](/docs/concepts/isotopes/) for how they work.
 |---|---|---|---|
 | [`LOGIC!`](/docs/datatypes/logic/) | [`WORD!`](/docs/datatypes/word/) | either ~okay~, or ~null~ (the only "falsey" state) | yes |
 | [`SPLICE!`](/docs/datatypes/splice/) | [`BLOCK!`](/docs/datatypes/block/) | fragment of multiple values without a surrounding container | yes |
-| [`DATATYPE!`](/docs/datatypes/datatype/) | [`FENCE!`](/docs/datatypes/fence/) | the type of a value expressed as an antiform | yes |
+| [`KIND!`](/docs/datatypes/kind/) | [`FENCE!`](/docs/datatypes/fence/) | the type of a value expressed as an antiform | yes |
 | [`ACTION!`](/docs/datatypes/action/) | [`FRAME!`](/docs/datatypes/frame/) | will trigger function execution from words | yes |
 | [`VOID!`](/docs/datatypes/void/) | [`BLANK!`](/docs/datatypes/blank/) | panics on WORD! access, multi-step evaluations discard | no |
 | [`TRASH!`](/docs/datatypes/trash/) | [`TAG!`](/docs/datatypes/tag/) | panics on WORD! access, console does not display | no |
 | [`PACK!`](/docs/datatypes/pack/) | [`GROUP!`](/docs/datatypes/group/) | multi-return that decays to first item, empty is HEAVY VOID | no |
-| [`FAILURE!`](/docs/datatypes/failure/) | [`ERROR!`](/docs/datatypes/error/) | failure state that is escalated to a panic if not triaged | no |
+| [`CLASS!`](/docs/datatypes/class/) | [`OBJECT!`](/docs/datatypes/object/) | schema for derived objects using the same layout | yes |
 
 ## Type Constraints
 
@@ -187,7 +187,7 @@ when it accepts more than one type:
 | `ANY-SERIES?` | the strings, BLOB!, and the lists |
 | `ANY-LIST?` | BLOCK!, GROUP!, FENCE! |
 | `ANY-SEQUENCE?` | TUPLE!, CHAIN!, PATH! |
-| `ANY-CONTEXT?` | OBJECT!, MODULE!, ERROR!, PORT!, FRAME!, LET!, and now URL! |
+| `ANY-CONTEXT?` | OBJECT! (including errors), MODULE!, PORT!, FRAME!, LET!, and now URL! |
 | `ANY-BRANCH?` | what IF and friends accept as a branch: the lists, PATH!, and FRAME! |
 | `ANY-INERT?` | types that evaluate to themselves |
 | `ELEMENT?` | anything that can be put in a list (so, not an antiform) |

@@ -7,7 +7,7 @@ native: also
 spec: |
   "If LEFT is a FAILURE!, return it, else EVAL BRANCH but return LEFT"
   return: [any-value?]
-  ^left [failure! any-value?]
+  ^left [failure? any-value?]
   @branch [any-branch?]
 ---
 
@@ -41,7 +41,7 @@ assert [seen = [10]]
 
 ## Errors Pass Through
 
-A FAILURE! on the left isn't given to the branch.  The branch doesn't run,
+A [failure](/docs/concepts/failure/) on the left isn't given to the branch.  The branch doesn't run,
 and the failure comes out of ALSO as it went in.
 
 ## It Is Deferred

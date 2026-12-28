@@ -9,7 +9,7 @@ nav_order: 3
 Since a successful PARSE gives back the value of its last rule, and that
 value could be anything (including NULL), "didn't match" can't be signaled
 by a value.  Instead PARSE gives back a
-[FAILURE!](/docs/datatypes/failure/).
+[failure](/docs/concepts/failure/).
 
 Rules that match only part of the input fail with `parse-incomplete`:
 
@@ -65,4 +65,4 @@ Only when every alternative has failed does the failure reach the caller.
 ## See Also
 
 * [Synthesis](/docs/dialects/parse/concepts/synthesis/)
-* [FAILURE!](/docs/datatypes/failure/), how failures work everywhere
+* [Failure](/docs/concepts/failure/), how failures work everywhere

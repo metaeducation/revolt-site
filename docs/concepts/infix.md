@@ -161,11 +161,14 @@ grouping, use a group:
 
 ### Why It Is Like This
 
-In Rebol2, `1 + 2 * 3` was 9, not 7:
+In Rebol2, `1 + 2 * 3` was 9, not 7, and `10 - 2 - 3` was 5, not 11:
 
 ```text
 rebol2>> 1 + 2 * 3
 == 9
+
+rebol2>> 10 - 2 - 3
+== 5
 ```
 
 There was a hidden rule: while the evaluator gathered the right argument of

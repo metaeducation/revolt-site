@@ -103,7 +103,24 @@ removes the next form before evaluation, so it vanishes but cannot run anything,
 <code>comment</code> macro is evaluated but yields <code>nil</code>, which occupies its position.</p>
 
 <p>Rebol has historically had neither problem nor solution: its comments are lexical, and ELIDE could
-not be written.  The designs in this paper were developed in Revolt (formerly Ren-C) over several
+not be written.  What Rebol&nbsp;2 offered instead was ALSO, an ordinary two-argument function that
+evaluates both arguments and returns the first, in the tradition of Lisp's <code>prog1</code>.  It
+spares a temporary variable, as in this line from Rebol&nbsp;2's IN-DIR:</p>
+
+<pre>also do block change-dir old-dir     ; Rebol 2
+eval block, elide change-dir old-dir  ; Revolt</pre>
+
+<p>The two lines do the same thing, but they are built differently.  ALSO has to take the value it
+returns as an argument, so the reader must find where its first argument ends to see what is being
+kept, and both expressions are tied into one call.  In Lisp the parentheses of
+<code>(prog1 a b)</code> show where <code>a</code> ends; Rebol has no delimiters, so finding the end of
+ALSO's first argument means knowing the arity of every word after it.  ELIDE takes a single argument and simply
+contributes nothing, so the kept expression is written as usual, and the elided one may be moved onto
+its own line, or into the middle of a CASE as above, where ALSO could not go.  (Revolt has since given
+the name ALSO to an infix construct in the family of THEN and ELSE: it runs its branch when the value
+on its left is not a failure, and passes that value through unchanged.)</p>
+
+<p>The designs in this paper were developed in Revolt (formerly Ren-C) over several
 years, and the record of alternatives considered is on the project's forum&nbsp;[11,&nbsp;12].</p>
 </section>
 
@@ -458,7 +475,9 @@ function, and the distinction is invisible at the call site.</p>
 <p><b>Common Lisp and Scheme.</b> <code>(values)</code> returns zero values&nbsp;[4].  A
 single-value context sees <code>nil</code>, so zero values never vanish from a <code>progn</code>; the
 facility serves multiple-value protocols, not invisibility.  <code>multiple-value-list</code> plays a
-role similar to LIFT, reifying the values as data.</p>
+role similar to LIFT, reifying the values as data.  Common Lisp's <code>prog1</code> (and the
+<code>begin0</code> of some Schemes) is the historical way to keep an earlier value: like Rebol&nbsp;2's
+ALSO (Section&nbsp;2), it wraps both the value and the effects that follow it.</p>
 
 <p><b>Clojure.</b> As noted in Section&nbsp;2, <code>#_</code> vanishes at read time but cannot have
 effects, and <code>comment</code> has effects but yields <code>nil</code>&nbsp;[5].</p>

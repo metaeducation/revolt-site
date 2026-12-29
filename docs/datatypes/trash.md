@@ -194,8 +194,8 @@ Nor does it vanish the way a [VOID!](/docs/datatypes/void/) from COMMENT
 does.  If a trash is the last thing in an expression, it's the result:
 
 ```
->> 1 + 2 ~<note>~
-** PANIC: Pure evaluation product discarded: 3
+>> lift (append [] 'a ~<note>~)
+== ~<note>~
 ```
 
 ## Results Nobody Should Use

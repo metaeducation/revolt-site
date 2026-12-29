@@ -29,9 +29,8 @@ needed often.  It's needed where a failure would otherwise be kept.
 
 ## Before LIFT or a `^` Variable
 
-LIFT turns anything into a storable value, failures included.  So does
-assigning to a [`^` variable](/docs/datatypes/metaform/).  That's what
-they're for, but it means a failure there is held onto quietly, instead of
+LIFT turns anything into a storable value, failures included.  That's what
+it's for, but it means a failure there is held onto quietly, instead of
 stopping anything:
 
 <!-- doctest: positive-test -->
@@ -45,7 +44,36 @@ noticed right away:
 
 <!-- doctest: negative-test match="bad-pick" -->
 ```
+kept: lift require pick [a b] 3
+```
+
+A [`^` variable](/docs/datatypes/metaform/) also stores a failure as it
+is.  The assignment then passes the failure along as its result, so it
+still panics unless something handles it, but by then the variable holds
+the failure:
+
+<!-- doctest: positive-test -->
+```
+try ^item: pick [a b] 3
+assert [failure? ^item]
+```
+
+With REQUIRE, the panic comes before the assignment, so the variable keeps
+what it had:
+
+<!-- doctest: positive-test -->
+```
+^item: 10
+```
+
+<!-- doctest: negative-test match="bad-pick" -->
+```
 ^item: require pick [a b] 3
+```
+
+<!-- doctest: positive-test -->
+```
+assert [item = 10]
 ```
 
 ## See Also

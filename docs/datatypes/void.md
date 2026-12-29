@@ -150,22 +150,51 @@ IF and EVAL, and every other function unless you say so, are not:
 When a function that isn't vanishable returns a void as the result of a
 step, the evaluator "busts the ghost": it turns the void into a **heavy
 void**, which doesn't vanish.  So in a multi-step evaluation, a void from
-IF is a result in its own right, and the value before it is a result that
-got thrown away, which is an error:
+IF is a result in its own right, and it replaces the value before it:
 
 ```
->> 1 + 2 if null [3]
-** PANIC: Pure evaluation product discarded: 3
+>> x: 1 + 2 comment "vanishes"
+== 3
+
+>> x: 1 + 2 if null [10]
+== \~()~\  ; antiform (pack!) "heavy void"
 ```
 
-<!-- doctest: negative-test match="discarded-value" -->
+The same goes for EVAL, which is how the example in [The
+Danger](#the-danger) stays safe:
+
+<!-- doctest: positive-test -->
 ```
-mode: <reading>
-1 + 2 eval [comment "TODO"]
+mode: null
+code: [comment "TODO"]
+assert [heavy-void? (mode: <reading>, eval code)]
 ```
 
 (Passed straight to a function, as in `void? if null [1]` above, the void
 stays light.  Busting is about what a step leaves behind.)
+
+### Voids That Don't Come From Functions
+
+The exemption belongs to functions.  A void that comes from anywhere else
+gets busted too, because no vanishable function produced it.  That covers
+reading a `^` variable that holds a void, and evaluating a lone `~`:
+
+```
+>> ^r: comment "hi"
+== \~\  ; antiform (void!)
+
+>> x: 1 + 2 ^r
+== \~()~\  ; antiform (pack!) "heavy void"
+
+>> x: 1 + 2 ~
+== \~()~\  ; antiform (pack!) "heavy void"
+```
+
+When you write COMMENT, you know it vanishes.  What a variable holds
+isn't known when the code is written, and the same goes for a `~` that
+code like `compose [... (lift ^var)]` put there.  So these are treated
+like an IF that might or might not give a void.  If you want one to
+vanish, ask for it with `^`, as shown next.
 
 ### Heavy Void
 
@@ -238,11 +267,24 @@ expression that gives a light void, it lets that void vanish:
 == 3
 ```
 
+That works the same for a variable or a `~`:
+
+```
+>> 1 + 2 ^ ^r
+== 3
+
+>> 1 + 2 ^ ~
+== 3
+```
+
+The first `^` in `^ ^r` is IDENTITY.  The second is part of the variable
+read, so `^r` alone isn't the same as IDENTITY.
+
 **GHOSTLY** goes further, and makes *either* kind of void vanish, heavy
 ones included:
 
 ```
->> 1 + 2 ghostly if null [3]
+>> 1 + 2 ghostly if null [10]
 == 3
 
 >> 1 + 2 ghostly if 10 = 10 [comment "branch ran"] else [<else>]
@@ -290,6 +332,16 @@ A GROUP! is transparent: if it vanishes, it's as if it weren't there.
 ```
 >> 1 + 2 ()
 == 3
+```
+
+Being transparent also means a GROUP! doesn't change whether a void
+vanishes.  A non-vanishable void is busted inside parentheses just as it
+is without them:
+
+<!-- doctest: positive-test -->
+```
+assert [heavy-void? (x: 1 + 2 if null [10])]
+assert [heavy-void? (x: 1 + 2 (if null [10]))]
 ```
 
 ## Voids and Lists

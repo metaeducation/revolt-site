@@ -2,8 +2,39 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ghost Busting: Safe Vanishing Through Value Isotopes</title>
 <link rel="stylesheet" href="../paper.css">
+<style>
+caption { margin: 0.5em auto; font-size: 9.5pt; font-weight: bold; caption-side: top; }
+td code, th code { white-space: nowrap; }
+a { color: inherit; text-decoration-thickness: 0.5pt; text-underline-offset: 0.12em; }
+.rule, blockquote, tr { break-inside: avoid; }
+table { max-width: 100%; }
+@page {
+    margin: 0.77in 1in;
+    @bottom-center { content: counter(page); font: 9pt Cambria, Georgia, serif; }
+}
+@media print {
+    html { line-height: 1.33; }
+    .references { break-before: page; }
+    .references li { break-inside: avoid; }
+    figure { margin-block: 0.45em; }
+}
+@media screen {
+    body { margin: 2em auto; padding: 0 1em; max-width: 46em; }
+    @media (max-width: 600px) {
+        .abstract, .rule, blockquote { margin-inline: 0; }
+        p { text-align: left; }
+        table { display: block; overflow-x: auto; }
+        pre, .rule { overflow-wrap: anywhere; }
+    }
+}
+figure { margin: 0.7em auto 0.9em auto; text-align: center; page-break-inside: avoid; }
+figure svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+figcaption { margin-top: 0.35em; font-size: 9.2pt; font-weight: bold; }
+figcaption code { font-weight: normal; }
+</style>
 </head>
 <body>
 
@@ -22,18 +53,19 @@ up something.  A unit value (<code>nil</code>, <code>None</code>) occupies the s
 vacate.  Reader-level elision cannot run code.  A truly vanishing value, like Perl's empty list, is
 unsafe: when a general-purpose operation sometimes returns it, an unrelated earlier result silently
 takes its place.</p>
-<p>We present the design used in Revolt, a descendant of the Rebol language, which makes vanishing
-safe.  It rests on two ideas.  The first is <em>isotopes</em>: a stratification of values into those
-that can be stored in lists, those that can be stored in variables, and unstable <em>antiforms</em> that
-exist only in transit, together with a total, reversible LIFT operation that lets any of them be held
-as ordinary data.  The second is <em>ghost busting</em>: a void vanishes only when it was produced by a
-function that declares itself vanishable; any other void is converted to a <em>heavy void</em> that
-does not vanish.  Whether a step can vanish therefore depends on the code at that step, never on the
-data flowing through it.  Combined with a rule that discarding a side-effect-free result is an error,
-an unintended vanishing becomes either harmless or loud.  Because vanishability is an ordinary,
-reflectable property of functions, a parser-combinator library written in the language itself
-implements the same discipline in a dozen lines, and gains applicative-style result selection without an
-operator for each combination.</p>
+
+<p>We present <em>ghost busting</em>, the design used in Revolt (a descendant of Rebol) to make
+vanishing safe.  Building on the value-isotope model introduced in a companion paper&nbsp;[15], we
+separate two kinds of nothing: a <em>light void</em> (the antiform of blank, lifting to <code>~</code>)
+and a <em>heavy void</em> (an empty pack, lifting to <code>~()~</code>).  A light void vanishes only
+when produced by a function that declares itself vanishable; any other light void is converted to a
+heavy void that does not vanish.  Whether a step can vanish therefore depends on the code at that step,
+never on the data flowing through it.</p>
+
+<p>Combined with a rule that discarding a side-effect-free result is an error, an unintended vanishing
+becomes either harmless or loud.  Because vanishability is an ordinary, reflectable property of functions,
+a parser-combinator library written in the language itself implements the same discipline in a dozen
+lines, and gains applicative-style result selection without an operator for each combination.</p>
 </section>
 
 <section>
@@ -69,11 +101,12 @@ The author meant "the result of running <code>code</code>" and got something fro
 Nothing in the source reveals the hazard; it depends on data.  Perl's empty list has exactly this
 property, and has caused real security bugs (Section&nbsp;7).</p>
 
-<p>This paper describes how Revolt keeps the convenience and removes the hazard.  Its contributions are:</p>
+<p>This paper builds on Revolt's isotope model&nbsp;[15] to describe how the language keeps the
+convenience of vanishing and removes the hazard.  Its contributions are:</p>
 <ul>
-<li><b>Isotopes</b> (Section&nbsp;3): a layering of values by what may hold them, in which "nothing"
-is a value that cannot be stored by accident, plus LIFT, a total and exactly reversible encoding of any
-value into storable data.</li>
+<li><b>Two kinds of nothing</b> (Section&nbsp;3): distinguishing a light void (<code>~</code>) that may
+vanish from a heavy void (<code>~()~</code>) that represents nothing without vanishing, both kept out
+of ordinary lists and variables by the isotope stratification&nbsp;[15].</li>
 <li><b>Ghost busting</b> (Section&nbsp;4): vanishing is licensed by the <em>producer</em> of a void,
 via a reflectable function property, rather than by the void itself.  Unlicensed voids become heavy
 voids, which do not vanish but remain distinguishable from all other values.</li>
@@ -125,56 +158,28 @@ years, and the record of alternatives considered is on the project's forum&nbsp;
 </section>
 
 <section>
-<h2><span class="secnum">3</span>Isotopes</h2>
+<h2><span class="secnum">3</span>Isotope Foundation and Two Kinds of Nothing</h2>
 
-<h3><span class="secnum">3.1</span>The lifting ladder</h3>
+<p>This paper builds on the value-isotope model developed in <i>Quotation Below Zero: Isotopes and the
+Lifting Ladder</i>&nbsp;[15].  Briefly, forms sharing a <em>base</em> value differ in their quoting or
+signal state: <em>elements</em> (plain, quoted, and <em>quasiform</em> values such as
+<code>~null~</code>) can occupy list slots, while <em>antiforms</em> live one rung below zero and cannot
+be stored in lists.  The console displays antiforms between backslashes (for example,
+<code>\~null~\</code>).  LIFT moves any value one rung up its ladder into an element, and UNLIFT moves
+it back down; evaluation of a literal quasiform crosses back below zero.</p>
 
-<p>Every Revolt value is a <em>payload</em> (a word's spelling, a block's contents) plus a position on
-a ladder of forms.  For the word <code>null</code>:</p>
+<p>Storage locations form three nested classes, <b>Element &sub; Stable &sub; Value</b>&nbsp;[15].
+Stable antiforms (such as <code>\~null~\</code> and splices) can pass through ordinary variables and
+parameters but not lists.  Unstable antiforms&mdash;voids, packs (including failures), trash, and
+actions&mdash;can be held intact only in <code>^</code> ("meta") variables and parameters.  Assigning an
+unstable antiform to an ordinary variable resolves it on the spot: a pack <em>decays</em> to its first
+item, a void unsets the variable, and a failure escalates to a panic.  No list slot ever holds an
+antiform, and LIFT lets generic code record and replay any value without knowing which signal it
+received.</p>
 
-<table class="ladder">
-<tr><th>Form</th><th>Written</th><th>Status</th></tr>
-<tr><td>antiform</td><td><code>~null~</code>, after evaluation</td><td>a signal; cannot be put in a list</td></tr>
-<tr><td>quasiform</td><td><code>~null~</code></td><td>ordinary data; evaluates to the antiform</td></tr>
-<tr><td>plain</td><td><code>null</code></td><td>ordinary data</td></tr>
-<tr><td>quoted</td><td><code>'null</code>, <code>''null</code>, &hellip;</td><td>ordinary data; evaluation removes one quote</td></tr>
-</table>
+<h3><span class="secnum">3.1</span>Two kinds of nothing</h3>
 
-<p><b>LIFT</b> moves a value one rung up: an antiform becomes its quasiform, and anything else gains a
-quote.  <b>UNLIFT</b> moves one rung down.  The ladder has no gaps or branches (a quoted value cannot be
-made quasi, and an antiform cannot be quoted), so LIFT is injective and UNLIFT is its exact inverse.
-The output of LIFT is always ordinary data.  Thus any value, including any antiform, can be put into
-"suspended animation" in a list and recovered unchanged.  This is the property that lets
-meta-programs (wrappers, combinators, debuggers) handle signals without understanding them.</p>
-
-<h3><span class="secnum">3.2</span>Three classes of value</h3>
-
-<p>Antiforms exist for eight fundamental types, each with one meaning.  They are divided by what may
-hold them&nbsp;[10]:</p>
-
-<table class="classes">
-<tr><th>Class</th><th>May be held by</th><th>Members</th></tr>
-<tr><td>Element</td><td>lists, variables, arguments</td><td>plain, quoted and quasi forms</td></tr>
-<tr><td>Stable antiform</td><td>variables and arguments, not lists</td><td>LOGIC! (<code>~okay~</code>, <code>~null~</code>), SPLICE!, KIND!, CLASS!, ACTION!</td></tr>
-<tr><td>Unstable antiform</td><td>only "meta" (<code>^</code>) variables and parameters</td><td>VOID!, PACK!, TRASH!</td></tr>
-</table>
-
-<p>Each class contains the one above it.  In C.&nbsp;Strachey's terms&nbsp;[1], elements are
-first-class; stable antiforms are second-class values in the sense of Osvald et
-al.&nbsp;[7], passed and bound but never stored in data structures; and unstable antiforms are
-narrower still, since an ordinary variable or parameter cannot receive one either.  An attempt to store
-an unstable antiform in a plain variable is resolved at the assignment: a PACK! (multiple return
-values) <em>decays</em> to its first element, a VOID! unsets the variable, and a pack holding an error
-(a <em>failure</em>, Revolt's definitional error) raises it.  A variable or parameter declared with
-<code>^</code> turns these conversions off and holds the antiform as is.</p>
-
-<p>Two invariants follow.  <b>Containment</b>: no list ever contains an antiform, so code that walks
-data never meets a signal it did not ask for.  <b>Stability</b>: anything read from a plain variable is
-stable, so conditionals and other generic code need no special cases for packs, voids or failures.</p>
-
-<h3><span class="secnum">3.3</span>Two kinds of nothing</h3>
-
-<p>Two antiforms represent nothing:</p>
+<p>Two unstable antiforms represent nothing (Figure&nbsp;1):</p>
 <ul>
 <li><b>VOID!</b>, the antiform of BLANK! (Revolt's invisible unit type), which lifts to a bare
 <code>~</code>.  This is the "light" void that may vanish.</li>
@@ -182,6 +187,43 @@ stable, so conditionals and other generic code need no special cases for packs, 
 decays to nothing in contexts that need a value, but as the result of a step it is a result like any
 other: it does not vanish.</li>
 </ul>
+
+<figure>
+<svg viewBox="0 0 600 116" width="560" height="108" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of light void and heavy void.">
+  <style>
+    .vbox { fill: #fff; stroke: #444; stroke-width: 1; }
+    .vhvy { fill: #efefef; stroke: #000; stroke-width: 1.4; }
+    .vhdr { font-family: "Cambria", "Georgia", serif; font-size: 11px; font-weight: bold; fill: #000; }
+    .vcode { font-family: "Consolas", "DejaVu Sans Mono", monospace; font-size: 11px; fill: #000; }
+    .vsub { font-family: "Cambria", "Georgia", serif; font-size: 9.8px; fill: #333; }
+    .vemph { font-family: "Cambria", "Georgia", serif; font-size: 9.8px; font-weight: bold; fill: #000; }
+  </style>
+
+  <!-- Light void -->
+  <rect x="28" y="14" width="248" height="84" rx="4" class="vbox"/>
+  <text x="152" y="34" text-anchor="middle" class="vhdr">Light void (VOID!)</text>
+  <text x="152" y="55" text-anchor="middle" class="vcode">lift &rArr; ~ &nbsp;|&nbsp; antiform of blank</text>
+  <text x="152" y="74" text-anchor="middle" class="vsub">unstable &middot; vanishes only from</text>
+  <text x="152" y="88" text-anchor="middle" class="vemph">a VANISHABLE producer</text>
+
+  <!-- Heavy void -->
+  <rect x="324" y="14" width="248" height="84" rx="4" class="vhvy"/>
+  <text x="448" y="34" text-anchor="middle" class="vhdr">Heavy void (empty PACK!)</text>
+  <text x="448" y="55" text-anchor="middle" class="vcode">lift &rArr; ~()~ &nbsp;|&nbsp; antiform of ()</text>
+  <text x="448" y="74" text-anchor="middle" class="vsub">unstable &middot; decays to nothing,</text>
+  <text x="448" y="88" text-anchor="middle" class="vemph">but does not vanish from a step</text>
+
+  <!-- Busting arrow between them -->
+  <line x1="278" y1="56" x2="321" y2="56" stroke="#000" stroke-width="1.3" marker-end="url(#varr)"/>
+  <defs>
+    <marker id="varr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#000"/>
+    </marker>
+  </defs>
+  <text x="300" y="48" text-anchor="middle" class="vemph">bust</text>
+</svg>
+<figcaption>Figure 1. The two kinds of nothing and the busting transition between them.</figcaption>
+</figure>
 
 <pre>&gt;&gt; lift comment "nothing"
 == ~
@@ -336,6 +378,82 @@ not the last step, raise it.  Set <i>p</i> := <i>r</i> and <i>d</i> := whether <
 effects.</li>
 </ol>
 
+<figure>
+<svg viewBox="0 0 600 184" width="560" height="172" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Decision flow for one step of the ghost-busting evaluator.">
+  <defs>
+    <marker id="farr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#222"/>
+    </marker>
+  </defs>
+  <style>
+    .sbox { fill: #fff; stroke: #333; stroke-width: 1.1; }
+    .sdia { fill: #fff; stroke: #000; stroke-width: 1.2; }
+    .sout { fill: #efefef; stroke: #000; stroke-width: 1.3; }
+    .serr { fill: #e2e2e2; stroke: #000; stroke-width: 1.3; stroke-dasharray: 4 2; }
+    .stxt { font-family: "Cambria", "Georgia", serif; font-size: 10.5px; fill: #000; }
+    .sbld { font-family: "Cambria", "Georgia", serif; font-size: 10.5px; font-weight: bold; fill: #000; }
+    .smono { font-family: "Consolas", "DejaVu Sans Mono", monospace; font-size: 9.8px; fill: #000; }
+    .slbl { font-family: "Cambria", "Georgia", serif; font-size: 9.2px; font-style: italic; fill: #333; }
+  </style>
+
+  <!-- Step input -->
+  <rect x="14" y="54" width="110" height="44" rx="4" class="sbox"/>
+  <text x="69" y="73" text-anchor="middle" class="sbld">Step result</text>
+  <text x="69" y="88" text-anchor="middle" class="smono">r from source s</text>
+
+  <!-- Decision 1: light void? -->
+  <line x1="124" y1="76" x2="152" y2="76" stroke="#222" stroke-width="1.1" marker-end="url(#farr)"/>
+  <polygon points="210,44 266,76 210,108 154,76" class="sdia"/>
+  <text x="210" y="73" text-anchor="middle" class="stxt">light void</text>
+  <text x="210" y="86" text-anchor="middle" class="smono">(~)</text>
+
+  <!-- YES branch: busting & not vanishable? -->
+  <line x1="210" y1="44" x2="210" y2="28" stroke="#222" stroke-width="1.1"/>
+  <line x1="210" y1="28" x2="296" y2="28" stroke="#222" stroke-width="1.1" marker-end="url(#farr)"/>
+  <text x="224" y="23" text-anchor="start" class="slbl">yes</text>
+
+  <rect x="298" y="8" width="144" height="40" rx="4" class="sdia"/>
+  <text x="370" y="25" text-anchor="middle" class="stxt">busting active &amp;&amp;</text>
+  <text x="370" y="39" text-anchor="middle" class="stxt">s not vanishable?</text>
+
+  <!-- Not busting / vanishable => vanish -->
+  <line x1="442" y1="28" x2="468" y2="28" stroke="#222" stroke-width="1.1" marker-end="url(#farr)"/>
+  <text x="454" y="22" text-anchor="middle" class="slbl">no</text>
+  <rect x="470" y="8" width="116" height="40" rx="4" class="sout"/>
+  <text x="528" y="25" text-anchor="middle" class="sbld">Vanish</text>
+  <text x="528" y="39" text-anchor="middle" class="smono">keep (p, d)</text>
+
+  <!-- Busting & not vanishable => r := ~()~ down into update path -->
+  <line x1="370" y1="48" x2="370" y2="96" stroke="#222" stroke-width="1.1" marker-end="url(#farr)"/>
+  <text x="376" y="70" text-anchor="start" class="slbl">yes: bust</text>
+  <text x="376" y="82" text-anchor="start" class="smono">r := ~()~</text>
+
+  <!-- NO branch from light void? => straight to update path -->
+  <line x1="210" y1="108" x2="210" y2="120" stroke="#222" stroke-width="1.1"/>
+  <line x1="210" y1="120" x2="296" y2="120" stroke="#222" stroke-width="1.1" marker-end="url(#farr)"/>
+  <text x="224" y="115" text-anchor="start" class="slbl">no</text>
+
+  <!-- Decision 2: d allowed? -->
+  <rect x="298" y="98" width="144" height="44" rx="4" class="sdia"/>
+  <text x="370" y="117" text-anchor="middle" class="stxt">previous result</text>
+  <text x="370" y="131" text-anchor="middle" class="smono">discardable (d)?</text>
+
+  <!-- d = true => update (p, d) -->
+  <line x1="442" y1="120" x2="468" y2="120" stroke="#222" stroke-width="1.1" marker-end="url(#farr)"/>
+  <text x="454" y="114" text-anchor="middle" class="slbl">yes</text>
+  <rect x="470" y="98" width="116" height="44" rx="4" class="sout"/>
+  <text x="528" y="116" text-anchor="middle" class="sbld">Commit step</text>
+  <text x="528" y="130" text-anchor="middle" class="smono">p := r; d := eff(s)</text>
+
+  <!-- d = false => error -->
+  <line x1="370" y1="142" x2="370" y2="152" stroke="#222" stroke-width="1.1" marker-end="url(#farr)"/>
+  <text x="383" y="150" text-anchor="start" class="slbl">no</text>
+  <rect x="298" y="154" width="144" height="24" rx="4" class="serr"/>
+  <text x="370" y="170" text-anchor="middle" class="sbld">error: discarded result</text>
+</svg>
+<figcaption>Figure 2. One step of the ghost-busting evaluator (<code>eff(s)</code> is true when <code>s</code> has side effects).</figcaption>
+</figure>
+
 <p>The block's result is <i>p</i>.  There are two modes, which differ only in when busting becomes
 active.  Evaluating a BLOCK! (EVAL, or any construct that steps through a block) busts from the first
 step, so that the result of a block is the composition of identical EVAL:STEP operations.  A GROUP!
@@ -379,7 +497,7 @@ expression language as well as a matcher:</p>
 == 3</pre>
 
 <p>ELIDE is an ordinary combinator, defined in the library with the same VANISHABLE marker that
-functions use:</p>
+functions use (<code>return ()</code> returns a light void, which lifts to <code>~</code>):</p>
 
 <pre>'elide vanishable combinator [
     "Transform a result-bearing combinator into one that has no result"
@@ -436,26 +554,11 @@ inherit the evaluator's discipline instead of reinventing it.</p>
 <section>
 <h2><span class="secnum">6</span>Beyond Voids</h2>
 
-<p>Isotopes were not designed for vanishing alone.  The same layering carries other signals whose
-defining property is that they must not be stored by accident:</p>
-<ul>
-<li><b>Multiple returns.</b> A PACK! holds several lifted results.  A plain assignment decays it to the
-first, so callers that want one value need not know there are more, while <code>[a b]: f x</code>
-unpacks them.</li>
-<li><b>Definitional errors.</b> A failure is a pack holding an error.  It passes through unconsumed
-steps only as far as the next step boundary, so it cannot be ignored, and it can be handled only by the
-code that directly receives it (TRY, EXCEPT), which prevents a handler from catching errors raised
-deep inside unrelated code.</li>
-<li><b>Splicing.</b> A SPLICE! tells APPEND and similar operations to add items rather than a block,
-replacing historical Rebol's <code>/only</code> refinement, whose absence was a frequent source of
-bugs.</li>
-<li><b>Logic.</b> <code>~null~</code> and <code>~okay~</code> are word antiforms, so the false value
-cannot appear in a block, where a word <code>false</code> would be truthy.</li>
-</ul>
-
-<p>Each of these could be, and in other languages is, a special type with special rules.  Isotopes
-replace them with one mechanism: a signal is an antiform; it cannot enter data structures; it can be
-handled by code that expects it; and LIFT makes it data when a meta-program needs to hold it.</p>
+<p>Ghost busting relies on isotopes, and the same value-isotope foundation carries Revolt's other
+signals&mdash;multiple returns (packs), definitional errors (failures), splicing, and logic
+(<code>\~null~\</code> and <code>\~okay~\</code>).  See <i>Quotation Below Zero</i>&nbsp;[15] for the
+full account of those signals, the laws of LIFT and UNLIFT, and how a gap in LIFT's image encodes
+failures without adding a new datatype.</p>
 </section>
 
 <section>
@@ -489,10 +592,9 @@ discarded&nbsp;[8].  This is the static counterpart of the discarded-result rule
 <p><b>Applicative parsing.</b> McBride and Paterson's applicative functors&nbsp;[6] give
 <code>&lt;*</code> and <code>*&gt;</code>, which select results by operator.  See Section&nbsp;5.</p>
 
-<p><b>Second-class values.</b> Strachey's distinction between first- and second-class
-objects&nbsp;[1] and its recent revival for effect tracking&nbsp;[7] are the closest
-formal analogue to stable antiforms: values that may be passed and bound but not stored in data
-structures.  Unstable antiforms extend the idea one level further.</p>
+<p><b>Second-class values.</b> The connection between stable antiforms and first-/second-class
+disciplines&nbsp;[1, 7] is developed in <i>Quotation Below Zero</i>&nbsp;[15]; unstable antiforms,
+including both voids, extend that ranking by one class.</p>
 </section>
 
 <section>
@@ -545,6 +647,7 @@ vanishes, lets the evaluator enforce the second condition without losing informa
 <li>B. Dickens. A justification of generalized isotopes. Revolt forum, 2022, revised.</li>
 <li>Revolt documentation: The Lifting Ladder (implementation notes).</li>
 <li>Revolt source: <code>src/mezz/uparse.r</code>, github.com/metaeducation/revolt.</li>
+<li>B. Dickens. Quotation Below Zero: Isotopes and the Lifting Ladder. Draft, 2026.</li>
 </ol>
 </section>
 

@@ -20,7 +20,6 @@ table { max-width: 100%; }
     html { line-height: 1.33; }
     .references { break-before: page; }
     .references li { break-inside: avoid; }
-    #why-a-ladder, #laws { break-before: page; margin-top: 0; }
     figure { margin-block: 0.4em; }
 }
 @media screen {
@@ -69,6 +68,10 @@ generalize QUOTE and UNQUOTE to move between levels.  We give a model of this
 <em>lifting ladder</em>, derive a way to distinguish a failure from an error returned
 as data, and show how one recorder preserves absence, failure, multiple results and
 splicing intent without having to recognize any of them.</p>
+
+<p>Like extending natural numbers to integers, adding a level below zero leaves everything
+above zero unchanged while closing LIFT and UNLIFT over every result a program can
+produce.</p>
 </section>
 
 <section>
@@ -160,7 +163,10 @@ asked what lies between the two calls.  What does SPREAD return?</p>
 
 <p>It returns the <em>antiform</em> of the block.  This carries both items and the instruction
 to splice them.  A debugger can record that request as one item, the <em>quasiform</em>
-<code>~[a b]~</code>.  The console adds backslashes to distinguish the live signal from its record.</p>
+<code>~[a b]~</code>.  (By analogy with chemistry, the forms that share one base value but
+differ in quoting or signal state are its <em>isotopes</em>: the <em>antiform</em> is the active
+signal below zero, and the <em>quasiform</em> is the level-0 form that stands in for it.)
+The console adds backslashes to distinguish the live signal from its record.</p>
 
 <pre>&gt;&gt; spread [a b]
 == \~[a b]~\  ; antiform (splice!)</pre>
@@ -775,9 +781,10 @@ acting on it, and later give it back with its meaning intact.</p>
 
 <p>Once a language excludes even one result from its lists, exact recording of
 arbitrary results requires a ladder of distinct representations.  Quotation
-already gives us the upward steps.  The proposal of this paper is to put the
-signal one step below its first storable form, so the evaluator can take the
-last step back.</p>
+already gives us the upward steps.  Like extending the natural numbers to the
+integers, putting the signal one step below zero changes nothing above zero:
+quoting ordinary data works as it always did, while subtraction stops getting stuck
+at zero and UNLIFT stops getting stuck at data.</p>
 
 <p>In a language where programs are data, every result should have a place in
 a program.  Liftability gives it that place, one rung up.</p>

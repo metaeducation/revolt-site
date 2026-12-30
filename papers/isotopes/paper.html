@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Isotopes: In-Band Signaling Without New Types</title>
+<title>Isotopes: Out-of-Band Signals That LIFT to First-Class Values</title>
 <link rel="stylesheet" href="../paper.css">
 </head>
 <body>
 
 <header class="title-block">
-<h1>Isotopes: In-Band Signaling Without New Types</h1>
+<h1>Isotopes: Out-of-Band Signals That LIFT to First-Class Values</h1>
 <p class="authors">Brian Dickens<br><span class="affil">The Revolt Project &middot; revolt.metaeducation.com</span></p>
 <p class="draft">Draft of December 2026.  Drafted with Claude (Anthropic) from the project's design record and source code; every example was run against the interpreter.</p>
 </header>
@@ -16,13 +16,15 @@
 <section class="abstract">
 <h2>Abstract</h2>
 <p>Every language needs <em>signals</em>: results that mean "nothing here", "this failed", "here are
-several results", or "splice these items rather than adding them as one".  Carried out of band, in
-exceptions, extra return values or variant operations, signals are safe but invisible to code that
-treats values generically.  Carried in band, as sentinel values, they pass through generic code but
-leak: a sentinel gets stored as data, and data gets mistaken for a sentinel.  Languages have spent
-decades patching this one case at a time.</p>
-<p>We present <em>isotopes</em>, the design on which the Revolt language rests, and argue that it is a
-general solution.  Lisp taught that quotation puts code one level <em>above</em> evaluation, where it is
+several results", or "splice these items rather than adding them as one".  Carried on a separate
+channel, in exceptions, extra return values or variant operations, signals are safe but invisible to
+code that treats values generically.  Carried in band, as sentinel values, they pass through generic
+code but leak: a sentinel gets stored as data, and data gets mistaken for a sentinel.  Languages have
+spent decades patching this one case at a time.  Telephone engineers met the same dilemma and found a
+third answer, <em>out-of-band</em> signaling: signals on the same line as the voices, at a frequency no
+voice can produce.</p>
+<p>We present <em>isotopes</em>, the design on which the Revolt language rests, which is that third
+answer for values, and argue that it is a general solution.  Lisp taught that quotation puts code one level <em>above</em> evaluation, where it is
 inert data.  Isotopes add one rung <em>below</em>: the <em>antiform</em>, a state of an ordinary value
 that can be passed and returned but can never be stored in a list.  Signals are antiforms of types the
 language already has: null is a word, a splice is a list, multiple results are a group.  No new types
@@ -39,10 +41,14 @@ against.</p>
 <section>
 <h2><span class="secnum">1</span>Introduction</h2>
 
-<p>In the telephone network of the 1960s, the tones that controlled long-distance trunks traveled on the
-same channel as the voices.  A caller who whistled 2600&nbsp;Hz into the handset could seize a trunk,
-because the network could not tell a signal from data that happened to look like one.  The fix was
-to move signaling out of band, onto a channel that callers could not reach&nbsp;[1].</p>
+<p>In the North American telephone network of the 1960s, the tones that controlled long-distance trunks
+were <em>in band</em>: they were frequencies inside the range of the human voice.  A caller who whistled
+2600&nbsp;Hz into the handset could seize a trunk, because the network could not tell a signal from
+data that happened to look like one.  Telephone engineering had two other answers.
+<em>Out-of-band</em> signaling, used for example in the R2 system, kept the tones on the same line as
+the voices but at a frequency outside the speech band, 3825&nbsp;Hz, which a caller cannot put on the
+line&nbsp;[1].  <em>Common-channel</em> signaling, which eventually replaced both, moved signaling onto a
+separate network altogether&nbsp;[18].</p>
 
 <p>Programming languages face the same choice whenever a function must report something other than an
 ordinary result.  Four signals come up in nearly every language:</p>
@@ -53,7 +59,9 @@ ordinary result.  Four signals come up in nearly every language:</p>
 <li><b>Splicing</b>: when adding a list to a list, add its items rather than the list itself.</li>
 </ul>
 
-<p><b>Out-of-band</b> answers keep the signal off the value channel.  Exceptions travel up the stack.
+<p><b>Separate-channel</b> answers, the common-channel signaling of programming languages, keep the
+signal off the value channel.  (Programmers often call these "out of band"; we reserve that term for
+the telephone engineers' meaning.)  Exceptions travel up the stack.
 Common Lisp's <code>gethash</code> returns a second value saying whether the key was present.  Python
 has <code>list.append</code> and <code>list.extend</code>, so the splice decision is made by choosing an
 operation.  These answers are safe, but they do not compose.  A function that receives a value and
@@ -110,10 +118,10 @@ something that can be put in a list.  We distinguish two principles:</p>
 <p><b>Liftability.</b> Every value a function can return has an exact, reversible encoding as something
 that can be stored in a list, and the encoding evaluates back to the value.</p></div>
 
-<p>Representability forces in-band sentinels.  Liftability permits a third design: signals that travel
-on the value channel, so generic code passes them along, but which data cannot impersonate and lists
-cannot hold, except when a program deliberately encodes them.  It is in-band signaling on a frequency
-that voices cannot produce.</p>
+<p>Representability forces in-band sentinels.  Liftability permits the third design, out-of-band
+signaling in the telephone engineers' sense: signals travel on the value channel, so generic code passes
+them along, but they sit at a "frequency" that data cannot produce and lists cannot hold, except when a
+program deliberately encodes them.</p>
 
 <h3><span class="secnum">1.3</span>The idea in one paragraph</h3>
 
@@ -577,7 +585,7 @@ its equivalent.</p>
 <section class="references">
 <h2>References</h2>
 <ol>
-<li>On in-band supervisory tones (2600&nbsp;Hz) and their replacement by common-channel signaling: ITU-T Recommendation Q.700, <i>Introduction to Signalling System No.&nbsp;7</i>.</li>
+<li>ITU-T Recommendations Q.400&ndash;Q.490, <i>Specifications of Signalling System R2</i>.  Its analogue line signalling uses a 3825&nbsp;Hz tone outside the speech band.</li>
 <li>C. Sassenrath. <i>REBOL/Core Users Guide</i>. REBOL Technologies, 2000.</li>
 <li>N. Rakocevic. Message in the red/red Gitter channel, 2017.  Archived at rebol.tech/gitter.im/red/red/welcome/2017/#msg592f79a33aeff8a61f64b9d7.</li>
 <li>B. Dickens. A justification of generalized isotopes. Revolt forum, topic 1918, 2022, revised 2026.</li>
@@ -594,6 +602,7 @@ its equivalent.</p>
 <li>R. Davies, F. Pfenning. A modal analysis of staged computation. <i>Journal of the ACM</i> 48(3):555&ndash;604, 2001.</li>
 <li>J. N. Shutt. <i>Fexprs as the basis of Lisp function application, or $vau: the ultimate abstraction</i>. PhD thesis, Worcester Polytechnic Institute, 2010.</li>
 <li>R. A. Eisenberg, S. Peyton Jones. Levity polymorphism. PLDI 2017.</li>
+<li>ITU-T Recommendation Q.700, <i>Introduction to CCITT Signalling System No.&nbsp;7</i>.</li>
 </ol>
 </section>
 

@@ -102,8 +102,8 @@ the language gains a new kind of signal.</p></div>
 <pre>record(computations) =
     [ lift(run(computation)) for computation in computations ]
 
-replay(recorded) =
-    unlift(recorded)</pre>
+replay(recorded_item) =
+    unlift(recorded_item)</pre>
 
 <p>The significant requirement is not that record and replay understand absence or failure.  It is that
 <code>lift</code> and <code>unlift</code> form a universal, exact boundary between unrestricted results
@@ -150,15 +150,28 @@ shows that quotation, extended by one level, is that way.</p>
 
 <p>In terms that do not depend on quotation, a liftable language has a universe of runtime values
 <var>V</var> and a subset of container elements <var>E</var>.  LIFT is an injection
-<var>V</var>&nbsp;&rarr;&nbsp;<var>E</var>, and UNLIFT is its inverse.  If the lifted element is evaluated
-as source, it yields the original value.  Quotations, antiforms and the isotopic state diagram are
-Revolt's realization of this abstract requirement.</p>
+<var>V</var>&nbsp;&rarr;&nbsp;<var>E</var>, and UNLIFT is a partial map
+<var>E</var>&nbsp;&rightharpoonup;&nbsp;<var>V</var> that is total on the image of LIFT.  Equivalently,
+UNLIFT(LIFT(<var>v</var>))&nbsp;=&nbsp;<var>v</var>.  If the lifted element is evaluated as source, it
+also yields the original value.  Quotations, antiforms and the isotopic state diagram are Revolt's
+realization of this abstract requirement.</p>
+
+<table class="classes">
+<caption>The general terms and their Revolt realization</caption>
+<tr><th>General term</th><th>Meaning</th><th>In this paper</th></tr>
+<tr><td>element</td><td>a value admissible in ordinary data structures</td><td>the level-0-or-higher forms</td></tr>
+<tr><td>signal</td><td>a result with an operational meaning but without element status</td><td>an antiform at level &minus;1</td></tr>
+<tr><td>lifting</td><td>turning an unrestricted result into an element without losing it</td><td>moving up one rung with LIFT</td></tr>
+<tr><td>unlifting</td><td>recovering the original result from a lifted element</td><td>moving down one rung with UNLIFT</td></tr>
+<tr><td>isotope</td><td>a state sharing its underlying value with other states</td><td>a plain form, quoted form, quasiform or antiform</td></tr>
+</table>
 
 <p>Our contributions are:</p>
 <ul>
 <li>The <b>lifting ladder</b> (Sections&nbsp;2 and 3): quotation extended below zero, with LIFT and
 UNLIFT as the total and exact generalizations of adding and removing a QUOTE level.</li>
-<li>A small <b>model</b> with six laws (Section&nbsp;4), among them that LIFT's output is always data
+<li>A small <b>model</b> with six laws (Section&nbsp;4), among them that LIFT's output is always an
+element
 and that it evaluates back to the original value.</li>
 <li>A ranking of storage locations into <b>three classes</b> (Section&nbsp;5) that keeps signals out of
 lists, and the most disruptive ones out of ordinary variables, so that generic code needs no special
@@ -456,7 +469,7 @@ ranks values into three nested classes by where they may be stored&nbsp;[4]:</p>
 
 <table class="classes">
 <caption>Table 2. Three classes of value</caption>
-<tr><th>Class</th><th>May be held by</th><th>Antiforms in the class</th></tr>
+<tr><th>Class</th><th>May be held by</th><th>Additional antiforms admitted</th></tr>
 <tr><td>Element</td><td>lists, variables, arguments</td><td>none</td></tr>
 <tr><td>Stable (also includes Element)</td><td>variables and arguments, not lists</td><td>null and okay (antiform words), splices (antiform blocks), functions (antiform frames), types</td></tr>
 <tr><td>Value (includes Stable and Element)</td><td>only <code>^</code> ("meta") variables and parameters</td><td>void (antiform blank), multiple results (antiform groups), trash (antiform tags)</td></tr>

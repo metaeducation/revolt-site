@@ -57,9 +57,10 @@ the same power over every <em>result</em> of computation?</p>
 function can return a representation that evaluates back to that value.  The representation must
 fit in a list.  The value itself need not.</p>
 
-<p>Suppose even one result is excluded from lists.  Record it, then record its record,
-and continue.  Exact replay requires a distinct value at every step.  We show how
-quotation supplies this sequence and propose extending it one level below zero.</p>
+<p>A debugger must distinguish a returned miss from a stored record of that miss, and
+from a stored record of the record.  If even one result is excluded from lists, exact
+recording requires a distinct representation at every level.  We show how quotation
+supplies this sequence and propose extending it one level below zero.</p>
 
 <p>In the Revolt language we call the forms of a common underlying value its <em>isotopes</em>.
 At level &minus;1 an <em>antiform</em> carries a signal that no list can contain.  Its
@@ -99,9 +100,10 @@ in which signals they admit as elements.  We ask how to preserve any of them.</p
 can itself be recorded.  Neither operation should need a new case when the language
 gains a new kind of signal.</p></div>
 
-<p>The test concerns what a computation hands back to its caller.  A returned failure
-counts.  A computation that aborts before returning supplies no result to record.
-Replay recovers a value without repeating the computation or its side effects.</p>
+<p>The test concerns what a computation hands back to its caller.  Here a "returned
+failure" is a failure represented as a runtime result, not an operation that throws
+before returning.  The latter supplies no result to record.  Replay recovers a value
+without repeating the computation or its side effects.</p>
 
 <h3 id="why-a-ladder"><span class="secnum">1.2</span>Why a ladder?</h3>
 
@@ -112,13 +114,31 @@ the operation that records a result as an element.  Apply it repeatedly.</p>
 &nbsp;&rarr;&nbsp; <var>L</var>(<var>L</var>(<var>s</var>))
 &nbsp;&rarr;&nbsp; <var>L</var>(<var>L</var>(<var>L</var>(<var>s</var>))) &nbsp;&rarr;&nbsp; &hellip;</p>
 
-<p><b>Every step must give a distinct value.</b>  If two entries were equal, replay
+<div class="rule"><p><b>Infinite-distinction lemma.</b> If one result is excluded from
+lists, exact recording of arbitrarily nested records requires infinitely many distinct
+representations.</p></div>
+
+<p>In particular, <b>every step must give a distinct value</b>.  If two entries were equal, replay
 both equally often until the earlier one reaches <var>s</var>.  The later one is still
 an element.  Equal records would have yielded unequal results.  By the same argument,
 the sequences for two different excluded signals can never meet.</p>
 
 <p>Nested tags could supply these steps.  So could quotation.  Where does a signal
 belong if its first storable representation has zero quotes?</p>
+
+<p>This is the distinction between two completeness principles:</p>
+
+<div class="rule">
+<p><b>Representability.</b> Every result a computation can return is itself an element
+admitted by ordinary containers: <var>V</var>&nbsp;&sube;&nbsp;<var>E</var>.</p>
+<p><b>Liftability.</b> Every result has an exact element representation with a replay
+operation: an injection <var>L</var>:&nbsp;<var>V</var>&nbsp;&rarr;&nbsp;<var>E</var>
+and a total inverse on its image.</p>
+</div>
+
+<p>Representability makes every result directly storable, including signals.
+Liftability permits a separate class of live results while still giving generic code
+a uniform way to transport them.</p>
 </section>
 
 <section>
@@ -316,7 +336,10 @@ that a lifted element, evaluated as a literal, also yields <var>v</var>.</p>
 
 <p>We use <em>lifting ladder</em> for the system of forms connected by these two
 operations.  Each upward step preserves the base.  Table&nbsp;2 relates the terms to
-the example in Figure&nbsp;1.</p>
+the example in Figure&nbsp;1.  Level &minus;1 is a convenient coordinate for the
+first non-element rung.  The essential distinction is the storage boundary between
+the live signal and its first storable representation, not the choice of numerical
+label.</p>
 
 <table>
 <caption>Table 2. Terminology of the model</caption>
@@ -375,7 +398,9 @@ for every <var>v</var>.  Nothing is lost by lifting, whatever <var>v</var> is.</
 
 <p><b>L3 (literal replay).</b> Evaluating LIFT(<var>v</var>) as a literal gives
 <var>v</var>.  For an element, evaluation removes the quote just added.  For a signal,
-evaluation takes its quasiform back to level &minus;1.</p>
+evaluation takes its quasiform back to level &minus;1.  "As a literal" means
+evaluating that single lifted form, before an enclosing expression assigns, collects,
+decays or otherwise consumes its result.</p>
 
 <p><b>L4 (extension).</b> LIFT agrees with QUOTE on elements.  UNLIFT agrees with UNQUOTE
 on elements at levels 1 and above.</p>

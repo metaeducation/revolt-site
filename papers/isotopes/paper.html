@@ -70,8 +70,8 @@ as data, and show how one recorder preserves absence, failure, multiple results 
 splicing intent without having to recognize any of them.</p>
 
 <p>Like extending natural numbers to integers, adding a level below zero leaves everything
-above zero unchanged while closing LIFT and UNLIFT over every result a program can
-produce.</p>
+above zero unchanged while, in the unbounded model, closing LIFT and UNLIFT over every
+result a program can produce.</p>
 </section>
 
 <section>
@@ -118,8 +118,8 @@ the operation that records a result as an element.  Apply it repeatedly.</p>
 &nbsp;&rarr;&nbsp; <var>L</var>(<var>L</var>(<var>L</var>(<var>s</var>))) &nbsp;&rarr;&nbsp; &hellip;</p>
 
 <div class="rule"><p><b>Infinite-distinction lemma.</b> If one result is excluded from
-lists, exact recording of arbitrarily nested records requires infinitely many distinct
-representations.</p></div>
+lists and the same recording operation applies to its own outputs, exact recording of
+arbitrarily nested records requires infinitely many distinct representations.</p></div>
 
 <p>In particular, <b>every step must give a distinct value</b>.  If two entries were equal, replay
 both equally often until the earlier one reaches <var>s</var>.  The later one is still
@@ -535,7 +535,11 @@ an unhandled failure escalate to a panic.</p>
   <!-- Box 2: Pack holding an error -->
   <rect x="212" y="18" width="176" height="84" rx="4" class="gbox"/>
   <text x="300" y="38" text-anchor="middle" class="ghdr">Pack holding an error</text>
-  <text x="300" y="61" text-anchor="middle" class="gcode">~('&amp;[object! ...])~</text>
+  <text x="257" y="61" text-anchor="end" class="gcode">~(</text>
+  <rect x="258" y="48.5" width="9" height="17" rx="2" fill="#000"/>
+  <text x="262.5" y="61" text-anchor="middle" class="gcode" fill="#fff" font-weight="bold" style="fill:#fff">'</text>
+  <text x="268" y="61" text-anchor="start" class="gcode">&amp;[object! ...])~</text>
+  <line x1="262.5" y1="66.5" x2="262.5" y2="72" stroke="#000" stroke-width="0.9"/>
   <text x="300" y="83" text-anchor="middle" class="gsub">quoted &rArr; item &isin; LIFT(V)</text>
 
   <!-- Box 3: Failure (in the L6 gap) -->

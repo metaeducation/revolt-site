@@ -20,29 +20,34 @@ figcaption code { font-weight: normal; }
 <header class="title-block">
 <h1>Quotation Below Zero: Isotopes and the Lifting Ladder</h1>
 <p class="authors">Brian Dickens<br><span class="affil">The Revolt Project &middot; revolt.metaeducation.com</span></p>
-<p class="draft">Draft of December 2026.  Drafted with Claude (Anthropic) from the project's design record and source code, with ideas from a draft by GPT; every example was run against the interpreter.</p>
+<p class="draft">Draft of December 2026 with help of AI: Claude, ChatGPT, and Gemini from the project's design record and source code; every example was run against the interpreter.</p>
 </header>
 
 <section class="abstract">
 <h2>Abstract</h2>
+
 <p>Quotation lets programs manipulate other programs as data.  What would it take to give them the same
 power over every <em>result</em> of a computation, including results that are not data at all: a
 lookup that found nothing, an operation that failed, a function with several results, a request to
 splice items into a list?</p>
-<p>We propose a principle of <em>liftability</em>.  Every value a function can return should have a
-representation in the language that evaluates back to that value.  The representation must fit in a
-list.  The value itself need not.</p>
-<p>We develop this principle in the Revolt language by extending quotation one level below zero.  At
-level &minus;1, a value can act as a <em>signal</em> that no list can contain.  We call this form an
-<em>antiform</em>, and its representation at level 0 a <em>quasiform</em>.  These and the ordinary
-quoted forms are <em>isotopes</em> of a common underlying value.  Two operations on the resulting
-<em>lifting ladder</em>, LIFT and UNLIFT, generalize QUOTE and UNQUOTE.  A program can thus record and
-restore absence, failure, multiple results and splicing intent without knowing which of them it has
-encountered.  No new datatypes are needed: each signal is a state of a type the language already had.
-We give a small model of the ladder and its laws, a ranking of storage locations that keeps signals
-from leaking into data, and an account of how a gap in LIFT's image gave errors-as-values a place to
-live.  Like extending natural numbers to integers, adding a level below zero leaves everything above
-zero unchanged while closing LIFT and UNLIFT over every result a program can produce.</p>
+
+<p>We propose a principle that extends "representability", in the form of <em>liftability</em>.
+Every value a function can return should have a representation in the language that evaluates back
+to that value.  The lifted representation must fit in a list.  The value itself need not.  We develop
+this principle in the Revolt language by extending quotation one level below zero.</p>
+
+<p>At quotation level &minus;1, a value can act as a <em>signal</em> that no list can contain.  We
+call this form an <em>antiform</em>, and its representation at level 0 a <em>quasiform</em>.  These
+and the ordinary quoted forms are <em>isotopes</em> of a common underlying value.  Two operations on
+the resulting <em>lifting ladder</em>, LIFT and UNLIFT, generalize adding and removing a QUOTE level.
+A program can thus record and restore absence, failure, multiple results and splicing intent without
+knowing which of them it has encountered.  No new datatypes are needed: each signal is a state of a
+type the language already had.  We give a small model of the ladder and its laws, a ranking of storage
+locations that keeps signals from leaking into data, and an account of how a gap in LIFT's image gave
+errors-as-values a place to live.</p>
+
+<p>Like extending natural numbers to integers, adding a level below zero leaves everything above zero
+unchanged while closing LIFT and UNLIFT over every result a program can produce.</p>
 </section>
 
 <section>
@@ -74,6 +79,13 @@ value saying whether the key was present, and Python has both <code>list.append<
 <code>list.extend</code>, so the decision to splice is made by choosing an operation.  These are safe,
 but a function that receives a value and passes it on does not pass on the signal.</p>
 
+<p>The distinction is independent of syntax and typing discipline.  A language needs some results to
+retain operational meanings that ordinary stored data does not have: "raise this error," "splice these
+items," or "these are several results."  Call such results <em>signals</em>, and call values that may be
+stored in ordinary containers <em>elements</em>.  The question is whether there is one protocol by which
+generic code can temporarily convert any result, including a signal, into an element and later recover
+the exact result.</p>
+
 <h3><span class="secnum">1.1</span>A test</h3>
 
 <p>The trouble can be made concrete as a small challenge, which we will call the <em>round-trip
@@ -84,6 +96,20 @@ each one produced in an ordinary list, and <code>replay</code>, which hands each
 <em>exactly as it was produced</em>.  They must work for every computation, including ones that
 produce nothing, fail, produce several results, or ask to be spliced, and must not need changing when
 the language gains a new kind of signal.</p></div>
+
+<p>In language-neutral pseudocode, the intended protocol is:</p>
+
+<pre>record(computations) =
+    [ lift(run(computation)) for computation in computations ]
+
+replay(recorded) =
+    unlift(recorded)</pre>
+
+<p>The significant requirement is not that record and replay understand absence or failure.  It is that
+<code>lift</code> and <code>unlift</code> form a universal, exact boundary between unrestricted results
+and storable elements.  Tagged wrappers can implement individual cases; the test asks for one protocol
+that covers the cases already present and remains available to new result kinds admitted by the
+language.</p>
 
 <p>In most languages this cannot be done as stated.  A Python <code>record</code> needs
 <code>try</code>/<code>except</code> for failures and must then invent a tagged encoding, say
@@ -122,10 +148,16 @@ signals that are <em>not</em> data, which generic code can pass along but cannot
 provided there is a way to turn any of them into data on request and back again.  The rest of the paper
 shows that quotation, extended by one level, is that way.</p>
 
+<p>In terms that do not depend on quotation, a liftable language has a universe of runtime values
+<var>V</var> and a subset of container elements <var>E</var>.  LIFT is an injection
+<var>V</var>&nbsp;&rarr;&nbsp;<var>E</var>, and UNLIFT is its inverse.  If the lifted element is evaluated
+as source, it yields the original value.  Quotations, antiforms and the isotopic state diagram are
+Revolt's realization of this abstract requirement.</p>
+
 <p>Our contributions are:</p>
 <ul>
 <li>The <b>lifting ladder</b> (Sections&nbsp;2 and 3): quotation extended below zero, with LIFT and
-UNLIFT as the total and exact generalizations of QUOTE and UNQUOTE.</li>
+UNLIFT as the total and exact generalizations of adding and removing a QUOTE level.</li>
 <li>A small <b>model</b> with six laws (Section&nbsp;4), among them that LIFT's output is always data
 and that it evaluates back to the original value.</li>
 <li>A ranking of storage locations into <b>three classes</b> (Section&nbsp;5) that keeps signals out of
@@ -313,6 +345,9 @@ moves a value to the other ladder.  On ordinary data, LIFT is exactly QUOTE and 
 only in also taking the step between level &minus;1 and level 0.  Lisp's quote is the special case of
 LIFT for a language with no rung below zero.</p>
 
+<p>In this terminology UNQUOTE names the inverse operation on a QUOTE level: it removes one level.  It
+does not name Lisp's comma operator, which is part of a separate quasiquotation facility.</p>
+
 <p>For any value <var>v</var>, UNLIFT(LIFT&nbsp;<var>v</var>) is <var>v</var>.  There is a second way to
 get <var>v</var> back: put LIFT&nbsp;<var>v</var> into a program as a literal, and let the evaluator
 take the step down.  The lifted form is source code for the value.  That is liftability, and it is what
@@ -378,9 +413,10 @@ groups and so on are evaluated in the usual way.)</li>
 </ul>
 
 <p>The implementation limits quoting to 64 levels, since the position is packed into one byte
-alongside the quasi and antiform states (Section&nbsp;8).  The model ignores the limit.  Each of the
-following laws is immediate from the definitions, and each is something the rest of the system relies
-on.</p>
+alongside the quasi and antiform states (Section&nbsp;8).  The abstract model is unbounded; in the
+implementation, the totality laws apply to every value at a representable level, with an error at the
+depth limit rather than truncation or aliasing.  Each of the following laws is immediate from the
+abstract definitions, and each is something the rest of the system relies on.</p>
 
 <p><b>L1 (exactness).</b> LIFT is total and injective, and UNLIFT(LIFT&nbsp;<var>v</var>)&nbsp;=&nbsp;<var>v</var>
 for every <var>v</var>.  Nothing is lost by lifting, whatever <var>v</var> is.</p>
@@ -422,8 +458,8 @@ ranks values into three nested classes by where they may be stored&nbsp;[4]:</p>
 <caption>Table 2. Three classes of value</caption>
 <tr><th>Class</th><th>May be held by</th><th>Antiforms in the class</th></tr>
 <tr><td>Element</td><td>lists, variables, arguments</td><td>none</td></tr>
-<tr><td>Stable</td><td>variables and arguments, not lists</td><td>null and okay (antiform words), splices (antiform blocks), functions (antiform frames), types</td></tr>
-<tr><td>Value</td><td>only <code>^</code> ("meta") variables and parameters</td><td>void (antiform blank), multiple results (antiform groups), trash (antiform tags)</td></tr>
+<tr><td>Stable (also includes Element)</td><td>variables and arguments, not lists</td><td>null and okay (antiform words), splices (antiform blocks), functions (antiform frames), types</td></tr>
+<tr><td>Value (includes Stable and Element)</td><td>only <code>^</code> ("meta") variables and parameters</td><td>void (antiform blank), multiple results (antiform groups), trash (antiform tags)</td></tr>
 </table>
 
 <p>In C.&nbsp;Strachey's vocabulary&nbsp;[5], elements are first-class.  Stable antiforms are
@@ -571,11 +607,18 @@ replay: unlift/
 
 r: record [[1 + 2] [null] [spread [a b]] [pack [1 2]] [fail "x"] [comment "x"]]</pre>
 
+<p>The body of <code>record</code> is the direct Revolt spelling of the pseudocode in Section&nbsp;1.1:
+evaluate each computation, pass its unrestricted result into LIFT, and keep the resulting element.
+<code>replay</code> is the inverse operation.  The unfamiliar <code>^</code>, block and function
+notation is incidental to the protocol; the essential operations remain
+<code>recorded = lift(result)</code> and <code>result = unlift(recorded)</code>.</p>
+
 <p>The record <code>r</code> is ordinary data.  Its six entries are <code>'3</code>,
 <code>~null~</code>, <code>~[a b]~</code>, <code>~('1&nbsp;'2)~</code>, the lifted failure
 <code>~(&amp;[object!&nbsp;[type:&nbsp;~null~ id:&nbsp;~null~ message:&nbsp;"x"&nbsp;...]])~</code>, and
 <code>~</code> (the lifted void).  The code names none of the signals.  The one word LIFT covers them
-all, and would cover a signal added tomorrow.  Unlifting the third entry (using 1-based dot indexing)
+all, and would cover any new signal whose antiform and quasiform participate in the same protocol.
+Unlifting the third entry (using 1-based dot indexing)
 gives back a splice that behaves as one:</p>
 
 <pre>&gt;&gt; append [x] replay r.3
@@ -602,10 +645,13 @@ correctly with no change, which is the practical form of the claim that the mech
 <section>
 <h2><span class="secnum">9</span>Related Work</h2>
 
-<p>Isotopes combine three properties: signals are states of <em>existing</em> types; a single total,
-exact LIFT turns any of them into data; and storage locations are ranked by which states they may hold.
-Each has precedents.  We know of no system with all three, though the survey below is not
-exhaustive.</p>
+<p>Universal tagged wrappers can preserve any signal their author anticipates, and many of the
+individual techniques below solve particular cases of the round-trip test.  Isotopes combine three
+less-common properties: signals are states of <em>existing</em> types; a single total, exact LIFT
+turns any of them into an element; and storage locations are ranked by which states they may hold.
+Thus the lifted representation is not merely an application-level wrapper chosen by a function's
+signature; it is a language-wide protocol enforced at storage boundaries.  We know of no system with
+all three properties, though the survey below is not exhaustive.</p>
 
 <table class="classes">
 <caption>Table 3. Ways of carrying signals</caption>
@@ -648,8 +694,10 @@ signal.  Lua tables cannot hold <code>nil</code>, since assigning it removes the
 stopped there, without the operation that makes the unstorable value storable on request.</p>
 
 <p><b>Multiple values.</b> Common Lisp's multiple values decay to the primary value in single-value
-contexts and are reified by <code>multiple-value-list</code>&nbsp;[7].  That is the pack minus the lifted
-items: a list of values cannot tell a returned <code>nil</code> from a missing one.</p>
+contexts and are reified by <code>multiple-value-list</code>&nbsp;[7].  That preserves the distinction
+between zero values and one NIL value for a particular operation.  It does not provide a universal
+representation: list items are not themselves lifted, so nested multiple-value results and
+subsequently introduced kinds of signal have no protocol common with ordinary values.</p>
 
 <p><b>Second-class values.</b> Strachey's first- and second-class distinction&nbsp;[5] and its use for
 effect tracking by Osvald et al.&nbsp;[6] are the closest formal analogue to stable antiforms.  Unstable
@@ -690,9 +738,11 @@ but it is refused until it has a meaning.  The distinctions themselves are not n
 "Splice or not" and "absent or empty" existed all along.  They lived in the programmer's head, in
 naming conventions, and in variant operations.</p>
 
-<p><b>Typing.</b> Revolt is dynamically typed, and nothing here depends on that.  A static type system
-could give each storage class its own kind and track levels in types.  The laws of Section&nbsp;4 are
-simple enough that we expect this to be straightforward, but it has not been done.</p>
+<p><b>Typing.</b> Revolt is dynamically typed, but the lifting laws do not depend on dynamic typing.
+A static formulation would need to track storage classes and quote levels, and perhaps more subtle
+properties of when a result is permitted to decay, raise, or vanish at a binding boundary.  The small
+runtime model in Section&nbsp;4 is the prerequisite for such a type system; it is not itself a proof
+that every aspect has a simple static encoding.</p>
 </section>
 
 <section>

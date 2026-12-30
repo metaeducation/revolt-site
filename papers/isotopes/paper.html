@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Isotopes: In-Band Signaling Without New Types</title>
+<link rel="stylesheet" href="../paper.css">
+</head>
+<body>
+
+<header class="title-block">
+<h1>Isotopes: In-Band Signaling Without New Types</h1>
+<p class="authors">Brian Dickens<br><span class="affil">The Revolt Project &middot; revolt.metaeducation.com</span></p>
+<p class="draft">Draft of December 2026.  Drafted with Claude (Anthropic) from the project's design record and source code; every example was run against the interpreter.</p>
+</header>
+
+<section class="abstract">
+<h2>Abstract</h2>
+<p>Every language needs <em>signals</em>: values that mean "nothing here", "this failed", "here are
+several results", or "splice these items rather than adding them as one".  A language can carry signals
+out of band, in exceptions, extra return values or variant operations, which is safe but does not
+compose with code that treats values generically.  Or it can carry them in band, as sentinel values,
+which composes but lets data be mistaken for a signal and a signal be stored as data.  The tension is
+sharpest in homoiconic languages, where code that manipulates code must be able to hold any value in a
+list.</p>
+<p>We present <em>isotopes</em>, the design on which the Revolt language rests.  Each value sits on a
+<em>ladder</em> whose rungs are ordinary data, except for the bottom rung of some types, the
+<em>antiform</em>, which can be passed and returned but never stored in a list.  Signals are antiforms of
+existing types: the null signal is a word, a splice is a block, multiple results are a group.  No new
+types or parallel APIs are introduced.  A single total operation, LIFT, moves any value one rung up into
+ordinary data, and UNLIFT inverts it exactly, so any signal can be stored, inspected and restored by
+code that knows nothing about it.  We give a small model of the ladder and its laws, show how a
+three-way division of storage locations keeps signals from leaking, and show how the gaps in LIFT's
+image give room for further encodings, such as errors returned as values.  We argue that the principle
+behind the design, that every value must be <em>liftable</em> into data rather than <em>be</em> data,
+resolves a long-standing argument in the Rebol family, and we compare it with the partial solutions in
+other languages.</p>
+</section>
+
+<section>
+<h2><span class="secnum">1</span>Introduction</h2>
+
+<p>In the telephone network of the 1960s, the tones that controlled long-distance trunks traveled on the
+same channel as the voices.  A caller who whistled 2600&nbsp;Hz into the handset could seize a trunk,
+because the network could not tell a signal from data that happened to look like one.  The fix was
+to move signaling out of band, onto a channel that callers could not reach&nbsp;[1].</p>
+
+<p>Programming languages face the same choice whenever a function must report something other than an
+ordinary result.  Consider four signals that nearly every language needs:</p>
+<ul>
+<li><b>Absence</b>: a lookup found nothing; a branch was not taken.</li>
+<li><b>Failure</b>: an operation could not produce its result.</li>
+<li><b>Multiplicity</b>: an operation has a primary result and some secondary ones.</li>
+<li><b>Splicing</b>: when adding a list to a list, add its items rather than the list itself.</li>
+</ul>
+
+<p><b>Out-of-band</b> answers keep the signal off the value channel.  Exceptions travel up the stack.
+Common Lisp's <code>gethash</code> returns a second value saying whether the key was present.  Python
+has <code>list.append</code> and <code>list.extend</code>, so the splice decision is made by choosing an
+operation.  These answers are safe, but they do not compose with generic code.  A function that
+receives a value and passes it on has no way to pass on the signal too, unless every such function is
+written to know about every such channel.</p>
+
+<p><b>In-band</b> answers make the signal a value: <code>null</code>, <code>None</code>,
+<code>undefined</code>, a sentinel object.  These compose, since a sentinel passes through generic code
+like any other value, but they are the 2600&nbsp;Hz tone.  A sentinel can be stored in a list, where it
+is later mistaken for data; and data that happens to equal the sentinel is mistaken for a signal.  The
+classic symptom is a dictionary lookup that returns <code>None</code> both for "absent" and for "present,
+and the value is <code>None</code>".</p>
+
+<p>Homoiconic languages feel this most.  When programs are data, the code that builds, rewrites and
+interprets programs must be able to hold any value in a list, including whatever a function just
+returned.  The Rebol family of languages&nbsp;[2] took the in-band road: its "no value" was a datatype,
+UNSET!, which could be put in a block like anything else.  The author of the Red language defended this
+on principle&nbsp;[3]:</p>
+
+<blockquote>Redbol languages are based on denotational semantics, where the meaning of every expression
+needs to have a representation in the language itself.  Every expression needs to return a value.
+Without unset! there would be a hole in the language, several fundamental semantic rules would be
+collapsing, e.g. <code>reduce [1 print ""]</code> =&gt; <code>[1]</code> (reducing 2 expressions would
+return 1 expression).</blockquote>
+
+<p>We agree with the first sentence, and the rest of this paper is about the step after it.  Every
+expression's meaning should have <em>a</em> representation, but it does not follow that the result
+itself must be something that can be put in a list.  We distinguish two principles:</p>
+
+<div class="rule"><p><b>Representability.</b> Every value a function can return can be stored in a list.</p>
+<p><b>Liftability.</b> Every value a function can return has an exact, reversible encoding as something
+that can be stored in a list, and the encoding evaluates back to the value.</p></div>
+
+<p>Representability forces in-band signals.  Liftability allows a third option: signals that travel on
+the value channel, so generic code passes them along, but that data cannot impersonate and lists
+cannot hold, except when someone deliberately encodes them.  Revolt, a descendant of Rebol, is built on
+this option, under the name <em>isotopes</em>.  Our contributions are:</p>
+<ul>
+<li>A model of the <b>lifting ladder</b> (Section&nbsp;3) with a handful of laws: LIFT is total and
+injective, its output is always data, the data evaluates back to the original value, and quoting is LIFT
+restricted to data.</li>
+<li>A division of storage locations into <b>three classes</b> (Section&nbsp;4) that keeps signals out of
+lists and keeps the most disruptive signals out of ordinary variables, so that generic code needs no
+special cases.</li>
+<li>The observation that LIFT's image has a <b>gap</b> (Section&nbsp;5), which gives room for further
+signals inside lifted containers, with errors-as-values as the example.</li>
+<li>An account of the signals Revolt builds this way, all from existing types (Section&nbsp;6), and a
+comparison with the partial versions of the idea in other languages (Section&nbsp;8).</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="secnum">2</span>Notation</h2>
+
+<p>Only a little of Revolt is needed.  A <em>block</em> <code>[a b c]</code> is a list; a
+<em>group</em> <code>(a b c)</code> is a list that is evaluated in place.  Words like <code>append</code>
+name variables.  Evaluation walks a list one step at a time; functions have fixed arity, so
+<code>append data x</code> is one step with two arguments.  A leading apostrophe quotes a value:
+evaluating <code>'foo</code> gives the word <code>foo</code>, and <code>''foo</code> gives
+<code>'foo</code>.  Any number of quotes may be stacked.  Tildes around a value, as in
+<code>~null~</code> or <code>~[a b]~</code>, make a <em>quasiform</em>, explained in Section&nbsp;3.
+Transcripts show input after <code>&gt;&gt;</code> and the result after <code>==</code>.  A result that
+cannot be written in source, an antiform, is shown between backslashes with a comment naming its type:</p>
+
+<pre>&gt;&gt; spread [a b]
+== \~[a b]~\  ; antiform (splice!)</pre>
+</section>
+
+<section>
+<h2><span class="secnum">3</span>The Lifting Ladder</h2>
+
+<h3><span class="secnum">3.1</span>The forms of a value</h3>
+
+<p>A Revolt value is a <em>base</em> (a word's spelling, a block's contents, an integer) and a position
+on a ladder.  For the word <code>null</code>, from the bottom:</p>
+
+<table class="ladder">
+<tr><th>Rung</th><th>Form</th><th>Written</th><th>In a list?</th></tr>
+<tr><td>&minus;1</td><td>antiform</td><td><code>~null~</code>, after evaluation</td><td>no</td></tr>
+<tr><td>0</td><td>quasiform</td><td><code>~null~</code></td><td>yes</td></tr>
+<tr><td>1</td><td>quoted quasiform</td><td><code>'~null~</code></td><td>yes</td></tr>
+<tr><td>2</td><td>doubly quoted quasiform</td><td><code>''~null~</code></td><td>yes</td></tr>
+</table>
+
+<p>and, separately, a ladder for the plain word:</p>
+
+<table class="ladder">
+<tr><th>Rung</th><th>Form</th><th>Written</th><th>In a list?</th></tr>
+<tr><td>0</td><td>plain</td><td><code>null</code></td><td>yes</td></tr>
+<tr><td>1</td><td>quoted</td><td><code>'null</code></td><td>yes</td></tr>
+<tr><td>2</td><td>doubly quoted</td><td><code>''null</code></td><td>yes</td></tr>
+</table>
+
+<p>Every base has the plain ladder.  Some types are <em>isotopic</em> and also have the quasi ladder,
+whose bottom rung, one below the quasiform, is the antiform.  Words, blocks, groups and tags are
+isotopic; integers and strings are not, and <code>~10~</code> does not even scan.  It is helpful to
+think of the antiform as "quoted &minus;1 times": the quasi ladder starts one rung lower than the plain
+one.</p>
+
+<p>The antiform is the only form that cannot be put in a list, and it is where signals live.  The null
+signal is the antiform of the word <code>null</code>; the splice signal is the antiform of a block.
+Nothing new is added to the language's set of types to make them, which is the sense of the title.</p>
+
+<h3><span class="secnum">3.2</span>A model</h3>
+
+<p>Let <var>B</var> be the set of bases, <var>I</var>&nbsp;&sube;&nbsp;<var>B</var> the isotopic ones,
+and <var>A</var>&nbsp;&sube;&nbsp;<var>I</var> those whose antiforms are given a meaning.  A value is a
+triple &lang;<var>b</var>,&nbsp;<var>q</var>,&nbsp;<var>n</var>&rang; of a base, a ladder
+<var>q</var>&nbsp;&isin;&nbsp;{plain,&nbsp;quasi} and a rung <var>n</var>:</p>
+
+<div class="rule"><p><var>V</var> &nbsp;=&nbsp; { &lang;<var>b</var>, plain, <var>n</var>&rang; :
+<var>b</var>&nbsp;&isin;&nbsp;<var>B</var>, <var>n</var>&nbsp;&ge;&nbsp;0 } &nbsp;&cup;&nbsp; {
+&lang;<var>b</var>, quasi, <var>n</var>&rang; : <var>b</var>&nbsp;&isin;&nbsp;<var>I</var>,
+<var>n</var>&nbsp;&ge;&nbsp;0 } &nbsp;&cup;&nbsp; { &lang;<var>b</var>, quasi, &minus;1&rang; :
+<var>b</var>&nbsp;&isin;&nbsp;<var>A</var> }</p>
+<p><var>E</var> &nbsp;=&nbsp; { <var>v</var>&nbsp;&isin;&nbsp;<var>V</var> : <var>n</var>&nbsp;&ge;&nbsp;0 }
+&nbsp;&nbsp;(the <em>elements</em>: what a list may hold)</p></div>
+
+<p>The operations are:</p>
+<ul>
+<li>LIFT &lang;<var>b</var>,&nbsp;<var>q</var>,&nbsp;<var>n</var>&rang; =
+&lang;<var>b</var>,&nbsp;<var>q</var>,&nbsp;<var>n</var>+1&rang;, for every value.</li>
+<li>UNLIFT &lang;<var>b</var>,&nbsp;<var>q</var>,&nbsp;<var>n</var>&rang; =
+&lang;<var>b</var>,&nbsp;<var>q</var>,&nbsp;<var>n</var>&minus;1&rang;, when that is in <var>V</var>.</li>
+<li>QUOTE is LIFT restricted to <var>E</var>, and UNQUOTE is UNLIFT restricted to rungs
+<var>n</var>&nbsp;&ge;&nbsp;1.</li>
+<li>QUASI &lang;<var>b</var>,&nbsp;plain,&nbsp;0&rang; = &lang;<var>b</var>,&nbsp;quasi,&nbsp;0&rang;,
+for <var>b</var>&nbsp;&isin;&nbsp;<var>I</var>, and nowhere else.</li>
+<li>Evaluating an element <var>e</var> taken literally from source gives UNLIFT&nbsp;<var>e</var> when
+<var>e</var> is quoted or a quasiform.  (Plain words, groups and so on are evaluated in the usual
+way.)</li>
+</ul>
+
+<p>The real system has one more limit: quoting goes up to 64 levels, since the ladder position is kept
+in one byte (Section&nbsp;7).  The model ignores it.</p>
+
+<h3><span class="secnum">3.3</span>Laws</h3>
+
+<p>Each of these is immediate from the definitions, and each is what some part of the system relies on.</p>
+
+<p><b>L1 (exactness).</b> LIFT is total and injective, and UNLIFT(LIFT&nbsp;<var>v</var>)&nbsp;=&nbsp;<var>v</var>
+for every <var>v</var>.  Nothing is lost by lifting, whatever <var>v</var> is.</p>
+
+<p><b>L2 (lifted values are data).</b> LIFT&nbsp;<var>v</var>&nbsp;&isin;&nbsp;<var>E</var> for every
+<var>v</var>&nbsp;&isin;&nbsp;<var>V</var>.  Any value, signals included, can be put in a list once it
+is lifted.</p>
+
+<p><b>L3 (liftability).</b> Evaluating LIFT&nbsp;<var>v</var> as a literal gives <var>v</var>.  The
+lifted form is source code for the value.  This is the precise sense in which every expression's meaning
+"has a representation in the language": not as itself, but one rung up.</p>
+
+<p><b>L4 (quoting is lifting of data).</b> QUOTE and LIFT agree on <var>E</var>.  They differ only in that
+LIFT also accepts antiforms.  Code that handles only data needs only quoting; code that must handle any
+value uses LIFT, and nothing else changes.</p>
+
+<p><b>L5 (one quasi rung).</b> A quasiform can be quoted any number of times, but a quoted value cannot
+be made quasi, and an antiform cannot be quoted.  QUASI applies only at rung 0 of the plain ladder,
+because the quasi mark is part of which ladder a value is on, not something stacked on it.  This is
+what keeps the ladders free of branches, and so keeps L1 true.</p>
+
+<pre>&gt;&gt; quote first [~foo~]
+== '~foo~
+
+&gt;&gt; quasi first ['foo]
+** PANIC: ...  ; would put a quasi rung above a quote
+
+&gt;&gt; quote null
+** PANIC: ...  ; would skip the quasi rung</pre>
+
+<p><b>L6 (the gap).</b> The image of LIFT is every element except rung 0 of the plain ladder:</p>
+<div class="rule"><p>LIFT(<var>V</var>) &nbsp;=&nbsp; <var>E</var> &nbsp;&minus;&nbsp; { &lang;<var>b</var>, plain, 0&rang; }</p></div>
+<p>A plain, unquoted element is never the lift of anything.  Section&nbsp;5 puts this gap to use.</p>
+</section>
+
+<section>
+<h2><span class="secnum">4</span>Where Values May Live</h2>
+
+<p>Keeping antiforms out of lists is the core guarantee, but it is not the only one a language needs.
+Some signals are harmless to hold in a variable; others should be dealt with the moment they appear.
+Revolt divides values into three nested classes by where they may be stored&nbsp;[4]:</p>
+
+<table class="classes">
+<tr><th>Class</th><th>May be held by</th><th>Antiforms in the class</th></tr>
+<tr><td>Element</td><td>lists, variables, arguments</td><td>none</td></tr>
+<tr><td>Stable</td><td>variables and arguments, not lists</td><td>null and okay (antiform words), splices (antiform blocks), functions (antiform frames), types</td></tr>
+<tr><td>Value</td><td>only <code>^</code> ("meta") variables and parameters</td><td>void (antiform blank), multiple results (antiform groups), trash (antiform tags)</td></tr>
+</table>
+
+<p>In C.&nbsp;Strachey's vocabulary&nbsp;[5], elements are first-class.  Stable antiforms are
+second-class in the sense of Osvald et al.&nbsp;[6]: they can be passed and bound, but not stored in data
+structures.  The unstable antiforms are third-class: an ordinary variable or parameter cannot receive
+one.  When an assignment to an ordinary variable meets an unstable antiform, it resolves it there.  Multiple
+results <em>decay</em> to the first; a void unsets the variable; an error held as a value
+(Section&nbsp;5) is raised.  A variable or parameter marked with <code>^</code> turns these conversions
+off and holds the value as it is.</p>
+
+<p>Two invariants follow, and they are what make generic code simple:</p>
+<div class="rule">
+<p><b>Containment.</b> No list contains an antiform.  Code that walks data never meets a signal it did
+not ask for.</p>
+<p><b>Stability.</b> Anything read from an ordinary variable is stable.  A conditional can test any
+variable without special cases for multiple results, voids or unhandled errors.</p>
+</div>
+
+<p>Containment is checked wherever a value is stored into a list, by a test that covers every antiform,
+including any added later (Section&nbsp;7).  Here is what happens when a signal reaches a list without being dealt with,
+and how the program says what it meant:</p>
+
+<pre>&gt;&gt; append [flag:] null
+** PANIC: append got ~{logic!}~ for value argument, expected [&lt;opt&gt; element? splice!]
+
+&gt;&gt; append [flag:] lift null
+== [flag: ~null~]</pre>
+</section>
+
+<section>
+<h2><span class="secnum">5</span>Containers of Arbitrary Values</h2>
+
+<p>Lifting gives a uniform way to build containers that hold <em>any</em> value: lift each item.
+Revolt's multiple-result value, the PACK!, is exactly this.  It is the antiform of a group whose items
+are lifted:</p>
+
+<pre>&gt;&gt; lift pack [1 null]
+== ~('1 ~null~)~
+
+&gt;&gt; lift pack [pack [1 2] 3]
+== ~(~('1 '2)~ '3)~</pre>
+
+<p>By L1 and L2 any value can be an item, including another pack, and nothing is lost.  A pack needs no
+type of its own: it is a group in its antiform state, and all the machinery for groups works on its
+contents.</p>
+
+<p>Now L6 matters.  Since every item of a well-formed pack is a lifted value, no item is a plain,
+unquoted element.  That state is free.  Revolt uses it for errors: a <em>failure</em> is a pack whose
+single item is a plain, unlifted error object.  It cannot be confused with a pack holding an error as one
+of its results, because that error would be lifted (<code>'</code>-quoted).  And because a failure is an
+unstable antiform, an ordinary assignment cannot store it; storing it means raising it.  The result is a
+definitional error, returned by value through the normal channel, that cannot be silently ignored, and
+it required no new type or new rule.  It required only that the encoding have a gap and that the gap be
+given a meaning.</p>
+
+<p>The general lesson is that an injective but non-surjective encoding leaves space.  Each new signal
+that needs to live inside a container of lifted values can be given a state that no lifted value can
+occupy.</p>
+</section>
+
+<section>
+<h2><span class="secnum">6</span>The Signals</h2>
+
+<p>Revolt currently gives meanings to antiforms of eight types&nbsp;[7].  Each reuses an existing type's
+payload, so each signal comes with the operations of that type.</p>
+
+<p><b>Null (antiform word).</b> The one false value, and the value of "nothing found".  Because it can
+never be in a list, a lookup that returns null is unambiguous: there is no stored null to confuse with
+"absent".</p>
+
+<pre>&gt;&gt; try pick [a b] 3
+== \~null~\  ; antiform (logic!)</pre>
+
+<p><b>Splice (antiform block).</b> The answer to the APPEND/EXTEND problem.  The splice decision rides on
+the value instead of being made by choosing among variant operations, so it passes through code that
+merely forwards values.  The same REPLACE handles all four combinations of "find this sequence or this
+block" and "insert these items or this block":</p>
+
+<pre>&gt;&gt; replace [[a b] a b a b] spread [a b] [c d e]
+== [[a b] [c d e] [c d e]]
+
+&gt;&gt; replace [[a b] a b a b] [a b] spread [c d e]
+== [c d e a b a b]</pre>
+
+<p>JavaScript's spread syntax <code>...xs</code> expresses the same intent, but as syntax at the call
+site: a spread cannot be returned from a function or held in a variable.  A splice is a value that can
+be, and yet cannot end up inside a list by accident:</p>
+
+<pre>&gt;&gt; compose [(spread [a b c]) [a b c]]
+== [a b c [a b c]]</pre>
+
+<p><b>Function (antiform frame).</b> A function is a frame (its argument record) in its antiform state.
+A word holding one runs the function when evaluated.  Because only plain or quasi frames can be in a
+block, code that picks values out of blocks never runs a function by accident.</p>
+
+<p><b>Void (antiform blank) and trash (antiform tag).</b> Void is "no value at all": it can vanish from a
+sequence, and is the subject of a companion paper&nbsp;[8].  Trash is a value that is unusable on purpose
+and carries a note saying why; PRINT returns one.  This is the answer to the REDUCE example in the
+introduction:</p>
+
+<pre>&gt;&gt; reduce [1 print ""]
+** PANIC: Cannot decay TRASH! to a stable value
+
+&gt;&gt; reduce [1 lift print ""]
+== [1 ~&lt;print&gt;~]</pre>
+
+<p>Reducing two expressions does not silently give one; and if the program wants a record of what PRINT
+returned, LIFT gives it.</p>
+
+<p><b>Multiple results and failures (antiform group).</b> As in Section&nbsp;5.  A caller that does not
+know about the extra results gets the first one by decay, as in Common Lisp&nbsp;[9]; a caller that wants
+them all receives the pack with a <code>^</code> variable.</p>
+
+<p><b>Types (antiform fence and object).</b> A type is an antiform, so it can be passed to and returned
+from functions but cannot be confused with a fence or object that is merely data.</p>
+
+<h3><span class="secnum">6.1</span>Suspended animation</h3>
+
+<p>The payoff of L1&ndash;L3 is that code which does not understand a signal can still carry it.  Here a
+loop records the results of running several snippets of code, whatever they are, and the record is
+ordinary data:</p>
+
+<pre>results: collect [
+    for-each code [[1 + 2] [null] [spread [a b]] [pack [1 2]] [fail "x"] [comment "x"]] [
+        keep lift eval code
+    ]
+]</pre>
+
+<p>The six entries are <code>'3</code>, <code>~null~</code>, <code>~[a b]~</code>,
+<code>~('1&nbsp;'2)~</code>, the failure, and <code>~</code> (the lifted void).  Each can be put back
+exactly as it was; unlifting the third and appending it splices:</p>
+
+<pre>&gt;&gt; append [x] unlift results.3
+== [x a b]</pre>
+
+<p>Without a system-wide LIFT, each signal would need its own way of being stored, and each would be
+reinvented by every program that needed one.  The Rebol family's history is full of such reinventions,
+starting with wrapper blocks tagged with a unique marker&nbsp;[4].</p>
+</section>
+
+<section>
+<h2><span class="secnum">7</span>Implementation</h2>
+
+<p>The ladder position is one byte in each value cell, shared with the encoding of quote levels: 64 means
+quasiform, the range above it holds quoted forms (alternating plain and quasi), and a range above that
+holds the antiforms, grouped so that "is this stable?" is a single comparison&nbsp;[10].  Lifting and
+unlifting change that byte and never allocate.  Making a splice from a block, or a pack from a group, is
+the same: a change of one byte, with the payload shared.</p>
+
+<p>Containment is enforced by types in the implementation as well as by checks.  The cells that make
+up list memory have the C type <code>Element</code>, and the implementation's checked build compiles
+as C++, where <code>Element</code>, <code>Stable</code> and <code>Value</code> are distinct classes, each
+holding less than the one before.  Code cannot store a <code>Value</code> into a list without a
+conversion that checks the byte.  Native code written before an antiform existed therefore rejects it
+correctly, with no change, which is the practical form of the claim that the mechanism is
+general.</p>
+</section>
+
+<section>
+<h2><span class="secnum">8</span>Related Work</h2>
+
+<p>Isotopes combine three properties: signals are states of <em>existing</em> types; a single total,
+exact LIFT reifies any of them as data; and storage locations are ranked by which states they may hold.
+Each has precedents.  We know of no system with all three, though the search below is not exhaustive.</p>
+
+<p><b>Option types.</b> Haskell's <code>Maybe</code> and Rust's <code>Option</code> nest correctly:
+<code>Some(None)</code> differs from <code>None</code>, so a map of optional values can say "present and
+empty".  This is the same exactness as L1, but each level is a new wrapper with its own API, and the
+programmer must choose it in advance.  Revolt's isotopes behave like one level of option available on
+every value without declaring it, with LIFT as the uniform way to nest further.</p>
+
+<p><b>Flat nullable types.</b> Kotlin's <code>T?</code> and TypeScript's <code>T | null</code> are flat:
+<code>T??</code> is <code>T?</code>.  A generic map cannot distinguish a stored null from an absent key.
+Python programmers make private sentinels (<code>_MISSING = object()</code>) to escape this, and a
+proposal to standardize them has been made&nbsp;[11].  The sentinels are in band and can leak.</p>
+
+<p><b>Reified nulls.</b> Objective-C collections cannot hold <code>nil</code>, so the library provides
+<code>NSNull</code>, a stand-in object to store instead.  This is one hand-written rung of the ladder,
+for one signal.  Lua tables cannot hold <code>nil</code> (assigning it removes the entry), and
+<code>table.pack</code> records a count to cope with trailing nils&nbsp;[12].  In R, assigning
+<code>NULL</code> to a list element deletes it.  JavaScript arrays distinguish a hole from a stored
+<code>undefined</code>, which is the closest of these to a second-class "nothing", but the distinction
+is not reified.</p>
+
+<p><b>Multiple values.</b> Common Lisp's multiple values decay to the primary value in single-value
+contexts and are reified by <code>multiple-value-list</code>&nbsp;[9], which is the PACK! story minus
+the lifted form of the items: a list of values cannot tell a returned <code>nil</code> from a missing
+one.</p>
+
+<p><b>Quotation.</b> Lisp quotation is a reading convention on lists, not a property of a value, so there
+is no place for a negative quote level.  Bawden's history of quasiquotation&nbsp;[13] treats nesting levels
+carefully but never below zero.  In staged languages such as MetaML&nbsp;[14], code at stage
+<var>n</var> is a value at stage <var>n</var>&minus;1, and the modal analysis of Davies and
+Pfenning&nbsp;[15] gives levels a logical reading.  The ladder looks like a graded modality with one rung
+below the ground level; making that precise is future work.</p>
+
+<p><b>Second-class values.</b> Strachey's first- and second-class distinction&nbsp;[5] and its use for
+effect tracking by Osvald et al.&nbsp;[6] are the closest formal analogue to stable antiforms.  Unstable
+antiforms extend the ranking by one class.</p>
+
+<p><b>Fexprs.</b> Rebol's evaluator lets functions take arguments unevaluated, much as Kernel's
+operatives do&nbsp;[16].  Shutt's work is the best account of why such languages need their values to be
+able to describe themselves as source, which L3 provides for signals.</p>
+
+<p><b>Terminology.</b> In GHC, "lifted" types are those that include bottom&nbsp;[17], and monad
+transformers have their own <code>lift</code>.  Neither is related to the LIFT here.  "Isotope" is
+chosen partly to avoid such collisions: one element, different forms, and most reactions do not care
+which.</p>
+</section>
+
+<section>
+<h2><span class="secnum">9</span>Discussion</h2>
+
+<p><b>Why it matters most for user code.</b> The test of a signal mechanism is whether ordinary programs,
+not only the implementation, can write code that is generic over signals.  In Revolt, wrappers,
+tracers, parser combinators and test harnesses are written in the language itself.  They receive whatever
+a function returned, hold it, and hand it back, using <code>^</code> variables and LIFT, without a case
+for each signal.  Without this, such code either moves into the implementation language or adopts
+variant operations, the "/ONLY" refinements of Rebol's past, that push the decision onto every caller.</p>
+
+<p><b>Costs.</b> There is more to learn than in Rebol: antiforms, quasiforms, the three classes, and when to
+use a <code>^</code> parameter.  Every generic function must decide which classes it accepts.  And which
+antiforms are allowed is a matter of convention: the mechanism would support an antiform integer, but it
+is refused until it has a meaning.  The set of signals is therefore curated rather than open.</p>
+
+<p><b>Typing.</b> Revolt is dynamically typed, and nothing here depends on that.  A static type system
+could give each storage class its own kind and track the ladder in types; the laws of Section&nbsp;3
+are simple enough that we expect this to be straightforward, but it has not been done.</p>
+
+<p><b>Not a container.</b> One might describe antiforms as a container that every variable has but no
+list slot has.  That is close, but it misses the point of reusing types.  A splice is a block, a pack is a
+group, a null is a word; the signal and its payload are one value, handled by the operations that
+already exist.</p>
+</section>
+
+<section>
+<h2><span class="secnum">10</span>Conclusion</h2>
+
+<p>The Rebol argument over UNSET! was a disagreement about what "every value has a representation"
+requires.  If it requires that every value be data, signals must be in band and will leak.  If it
+requires that every value be <em>liftable</em> into data, signals can travel with values, pass through
+generic code, and still never be mistaken for data, because data cannot occupy the antiform rung and
+only a deliberate LIFT brings a signal up into it.  The ladder that makes this work is small: one extra
+rung below the quasiform, one total operation to climb, and its inverse.  Everything else in Revolt's
+design for absence, failure, multiplicity and splicing is that ladder, applied to types the language
+already had.</p>
+</section>
+
+<section class="references">
+<h2>References</h2>
+<ol>
+<li>On in-band supervisory tones (2600&nbsp;Hz) and their replacement by common-channel signaling: ITU-T Recommendation Q.700, <i>Introduction to Signalling System No.&nbsp;7</i>.</li>
+<li>C. Sassenrath. <i>REBOL/Core Users Guide</i>. REBOL Technologies, 2000.</li>
+<li>N. Rakocevic. Message in the red/red Gitter channel, 2017.  Archived at rebol.tech/gitter.im/red/red/welcome/2017/#msg592f79a33aeff8a61f64b9d7.</li>
+<li>B. Dickens. A justification of generalized isotopes. Revolt forum, topic 1918, 2022, revised 2026.</li>
+<li>C. Strachey. Fundamental concepts in programming languages. Lecture notes, 1967.  Reprinted in <i>Higher-Order and Symbolic Computation</i> 13:11&ndash;49, 2000.</li>
+<li>L. Osvald, G. Essertel, X. Wu, L. I. Gonz&aacute;lez Alay&oacute;n, T. Rompf. Gentrification gone too far? Affordable 2nd-class values for fun and (co-)effect. OOPSLA 2016.</li>
+<li>Revolt documentation: Isotopes; Antiform Types. revolt.metaeducation.com/docs/</li>
+<li>B. Dickens. Ghost Busting: Safe vanishing through value isotopes. Draft, 2026.</li>
+<li>ANSI. <i>Common Lisp HyperSpec</i>, entries VALUES, MULTIPLE-VALUE-LIST and GETHASH.</li>
+<li>Revolt documentation: The Lifting Ladder (implementation notes).</li>
+<li>PEP 661: Sentinel Values. Python Enhancement Proposals.</li>
+<li>R. Ierusalimschy, L. H. de Figueiredo, W. Celes. <i>Lua 5.4 Reference Manual</i>, <code>table.pack</code>.</li>
+<li>A. Bawden. Quasiquotation in Lisp. PEPM 1999.</li>
+<li>W. Taha, T. Sheard. Multi-stage programming with explicit annotations. PEPM 1997.</li>
+<li>R. Davies, F. Pfenning. A modal analysis of staged computation. <i>Journal of the ACM</i> 48(3):555&ndash;604, 2001.</li>
+<li>J. N. Shutt. <i>Fexprs as the basis of Lisp function application, or $vau: the ultimate abstraction</i>. PhD thesis, Worcester Polytechnic Institute, 2010.</li>
+<li>R. A. Eisenberg, S. Peyton Jones. Levity polymorphism. PLDI 2017.</li>
+</ol>
+</section>
+
+</body>
+</html>

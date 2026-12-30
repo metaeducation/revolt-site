@@ -18,6 +18,10 @@ table { max-width: 100%; }
 @media print {
     html { line-height: 1.33; }
     .references { break-before: page; }
+    .lisp { break-inside: avoid; }
+    #ghost-busting + h3 { margin-top: 0.65em; }
+    pre { line-height: 1.22; }
+    p { widows: 2; orphans: 2; }
     .references li { break-inside: avoid; }
     figure { margin-block: 0.45em; }
 }
@@ -41,44 +45,98 @@ figcaption code { font-weight: normal; }
 <header class="title-block">
 <h1>Ghost Busting: Safe Vanishing Through Value Isotopes</h1>
 <p class="authors">Brian Dickens<br><span class="affil">The Revolt Project &middot; revolt.metaeducation.com</span></p>
-<p class="draft">Draft of December 2026.  Drafted with Claude (Anthropic) from the project's design record and source code; every example was run against the interpreter.</p>
+<p class="draft">December 2026 draft. Prepared from the project's design record and source code
+with assistance from Claude and ChatGPT.<br>Revolt examples checked against the interpreter.</p>
 </header>
 
 <section class="abstract">
 <h2>Abstract</h2>
-<p>Expression-oriented languages want some expressions to produce <em>nothing</em>: a comment that is
-part of the code, an assertion between the clauses of a conditional, a logging call in the middle of a
-computation.  The result of a sequence should be unaffected by such steps.  Existing answers each give
-up something.  A unit value (<code>nil</code>, <code>None</code>) occupies the step it was meant to
-vacate.  Reader-level elision cannot run code.  A truly vanishing value, like Perl's empty list, is
-unsafe: when a general-purpose operation sometimes returns it, an unrelated earlier result silently
-takes its place.</p>
 
-<p>We propose a language-independent rule: a step may be invisible only when its
-producer authorizes invisibility; an unlicensed attempt to return "nothing" must
-instead become an explicit, nonvanishing no-result.  We call the conversion
-<em>ghost busting</em> and present its realization in Revolt (a descendant of Rebol).
-Building on the value-isotope model introduced in a companion paper&nbsp;[15], we
-separate two kinds of nothing: a <em>light void</em> (the antiform of blank, lifting
-to <code>~</code>) and a <em>heavy void</em> (an empty pack, lifting to
-<code>~()~</code>).  A light void vanishes only when produced by a function that
-declares itself vanishable; any other light void is converted to a heavy void that
-does not vanish.  Whether a step can vanish therefore depends on the code at that
-step, never on the data flowing through it.</p>
+<p>A step in a computation can produce nothing in two quite different senses.
+It can leave the previous answer in force, or it can establish that there is now
+no answer.  Confusing the two lets an earlier result silently take the place of
+a missing one.</p>
 
-<p>Combined with a rule that discarding a side-effect-free result is an error, an unintended vanishing
-becomes either harmless or loud.  Because vanishability is an ordinary, reflectable property of functions,
-a parser-combinator library written in the language itself implements the same discipline in a dozen
-lines, and gains applicative-style result selection without an operator for each combination.</p>
+<p>A step <em>vanishes</em> when it runs without contributing a result.
+We propose a rule for making such steps safe in a sequence.  A result can request
+to vanish, but only the step's immediate producer can authorize that request.
+We call the conversion of an unauthorized request into an explicit, nonvanishing
+absence <em>ghost busting</em>.</p>
+
+<p>Revolt uses the isotope model&nbsp;[1] to distinguish two forms of void.  A <em>light void</em> can
+vanish.  A <em>heavy void</em>, an empty pack of results, supersedes an earlier
+answer.  Both can be recorded and replayed exactly.  Permission to vanish does
+not travel with the recording.  We give a rule for sequencing, show why it must
+survive the insertion of parentheses, and demonstrate how a parser library written
+in Revolt applies the same rule while advancing through its input.</p>
 </section>
 
 <section>
-<h2><span class="secnum">1</span>Introduction</h2>
+<h2><span class="secnum">1</span>Which step supplied the answer?</h2>
 
-<p>In an expression-oriented language, a sequence <code>e<sub>1</sub>; &hellip;; e<sub>n</sub></code>
-has the value of its last expression.  Programmers frequently want to put something in that sequence
-which runs but leaves the value alone.  Consider a conditional written as a list of clauses, where we
-want to record that the first clause failed before testing the second:</p>
+<p>Imagine a language in which a sequence returns the result of its last step.
+A programmer adds a trace after a calculation.  The trace should run, and the
+calculation should still supply the answer.</p>
+
+<pre>calculate total
+write trace entry</pre>
+
+<p>Now consider another two-step sequence.  The first step sets a mode and
+returns the mode it set.  The second runs a program supplied by the caller.</p>
+
+<pre>set mode to "reading"
+run supplied program</pre>
+
+<p>Suppose the supplied program contains only a trace.  If the trace contributes
+nothing, and the call that runs it also contributes nothing, the answer to
+"what did the program return?" is now <code>"reading"</code>.  The program
+never returned that string.  It came from a different step in the caller.</p>
+
+<p>A single convention for "nothing" fails one of these examples.  Always replace
+the previous result and the trace erases the total.  Always keep it and the mode
+can escape as the answer.  The difference lies in which step the caller has
+agreed to let disappear.</p>
+
+<div class="rule"><p><b>Safety condition.</b> Once a sequence has an answer, a step
+without permission to vanish must either supersede that answer or interrupt the
+sequence.  Returning nothing must never, by itself, select the earlier answer.</p></div>
+
+<p>Vanishing concerns only a step's contribution to the answer.  The trace still
+gets written.  A parser can consume input even when it contributes no result.
+An assertion can vanish on success and stop the program on failure.</p>
+</section>
+
+<section>
+<h2><span class="secnum">2</span>Vanishing in an Expression Language</h2>
+
+<p>Revolt descends from Rebol&nbsp;[2].  A list in square brackets is a <em>block</em>.
+An evaluator walks it one expression, or <em>step</em>, at a time.  A function
+takes its arguments from the expressions that follow it.  Read <code>eval code</code>
+as <code>eval(code)</code>.  A colon assigns a name, and a comma separates steps.
+The console prints the result after <code>==</code>.</p>
+
+<p>Here are two sequences with the same first step.  The tag <code>&lt;reading&gt;</code>
+is an ordinary value.  COMMENT is a function that accepts its argument and vanishes.</p>
+
+<pre>&gt;&gt; mode: &lt;reading&gt;, comment "TODO"
+== &lt;reading&gt;
+
+&gt;&gt; code: [comment "TODO"]
+
+&gt;&gt; mode: &lt;reading&gt;, eval code
+== \~()~\  ; antiform (pack!) "heavy void"</pre>
+
+<p>In the first sequence the assignment supplies the answer.  In the second,
+EVAL supplies an explicit indication that the program returned nothing.
+The console's backslashes flag a result that cannot be written directly in
+a block.  We will unpack the notation in Section&nbsp;3.</p>
+
+<h3><span class="secnum">2.1</span>Vanishing in the middle</h3>
+
+<p>A construct that reads a sequence of conditions and branches makes a stronger
+demand.  A trace inserted between clauses must leave the reader looking for
+the next condition.  Even an innocuous value in that position would be read
+as a condition in its own right.</p>
 
 <pre>log: copy []
 result: case [
@@ -86,125 +144,60 @@ result: case [
     elide append log "first condition was false"
     2 = 2 [&lt;b&gt;]
 ]
-; result is &lt;b&gt;, log is ["first condition was false"]</pre>
+assert [result = &lt;b&gt;]
+assert [log = ["first condition was false"]]</pre>
 
-<p>For this to work, the ELIDE expression must be a step of its own, which CASE runs and then skips
-over as if it were not there.  It cannot be a value (CASE would take it as a condition), and it cannot
-be removed before evaluation (its side effect is the point).  The same need appears in sequences of
-parse rules, in the argument lists of variadic constructs, and wherever code is data to be interpreted
-step by step.</p>
+<p>APPEND writes the trace and returns the updated list.  ELIDE takes that
+result and vanishes.  CASE therefore sees two conditions, and the second
+succeeds.  Deleting the trace before evaluation would have lost its effect.</p>
 
-<p>The obvious mechanism is a value meaning "no value" that the sequence evaluator skips.  Its danger
-is just as obvious.  If <code>f</code> is an ordinary function that happens to return that value for
-some inputs, then in</p>
+<p>Rebol&nbsp;2's ALSO could preserve the first of two results, much like
+Common Lisp's <code>prog1</code>&nbsp;[3].  A programmer could wrap a calculation
+and its trace in one call.  Here the trace can stand alone between complete
+clauses.  It needs no access to either neighbor.</p>
 
-<pre>mode: &lt;reading&gt;, eval code</pre>
+<h3><span class="secnum">2.2</span>Who decides?</h3>
 
-<p>the sequence's result is <code>&lt;reading&gt;</code> whenever <code>code</code> evaluates to nothing.
-The author meant "the result of running <code>code</code>" and got something from an earlier step.
-Nothing in the source reveals the hazard; it depends on data.  Perl's empty list has exactly this
-property, and has caused real security bugs (Section&nbsp;7).</p>
-
-<p>This paper builds on Revolt's isotope model&nbsp;[15] to describe how the language keeps the
-convenience of vanishing and removes the hazard.  Its contributions are:</p>
-<ul>
-<li><b>A general safety condition</b> (Sections&nbsp;1 and 4): invisibility is a property of a step's
-producer, not of the value that happens to flow through the step.</li>
-<li><b>Two kinds of nothing</b> (Section&nbsp;3): distinguishing a light void (<code>~</code>) that may
-vanish from a heavy void (<code>~()~</code>) that represents nothing without vanishing, both kept out
-of ordinary lists and variables by the isotope stratification&nbsp;[15].</li>
-<li><b>Ghost busting</b> (Section&nbsp;4): vanishing is licensed by the <em>producer</em> of a void,
-via a reflectable function property, rather than by the void itself.  Unlicensed voids become heavy
-voids, which do not vanish but remain distinguishable from all other values.</li>
-<li><b>The discarded-result rule</b> (Section&nbsp;4.4): throwing away a result that had no side
-effects is an error, so the residual cases fail loudly.</li>
-<li><b>Extensibility</b> (Section&nbsp;5): a user-level parser-combinator library applies the same
-rule, with user-defined vanishing combinators, using only facilities available to any program.</li>
-</ul>
+<p>CASE is itself a function interpreting a block.  So are control constructs
+written by users.  For all of them to recognize vanishing, the evaluator must
+communicate the distinction between "skip this step" and "this step returned
+nothing".  The design history records several approaches&nbsp;[4, 5].
+Revolt encodes the distinction in the result that reaches the consumer.
+Section&nbsp;8 shows why CASE needs this distinction even for its first condition.</p>
 </section>
 
 <section>
-<h2><span class="secnum">2</span>Background: Evaluation in Rebol</h2>
+<h2 id="two-voids"><span class="secnum">3</span>Two Kinds of Nothing</h2>
 
-<p>Rebol&nbsp;[9] programs are lists of values, called blocks, written in square brackets.  Evaluation walks a
-block one <em>step</em> at a time.  Functions have fixed arity known at the call site, so no
-delimiters are needed: <code>append log x + 1</code> is one step that calls APPEND with two arguments,
-the second being the infix expression <code>x + 1</code>.  The result of evaluating a block is the
-result of its last step.  A comma may be written between steps as an expression barrier, but has no
-other meaning.  Parenthesized groups are evaluated in place.  The primitive EVAL:STEP performs one step
-and returns the new position along with the result.</p>
-
-<p>Because control constructs such as CASE, SWITCH and ALL are ordinary functions that interpret
-blocks one step at a time, and because users write their own such constructs ("dialects"),
-invisibility cannot be a matter of syntax.  It has to be something a step <em>produces</em>, which any
-step-wise interpreter can observe.  Clojure illustrates the trade-off: its reader macro <code>#_</code>
-removes the next form before evaluation, so it vanishes but cannot run anything, while its
-<code>comment</code> macro is evaluated but yields <code>nil</code>, which occupies its position.</p>
-
-<p>Rebol has historically had neither problem nor solution: its comments are lexical, and ELIDE could
-not be written.  What Rebol&nbsp;2 offered instead was ALSO, an ordinary two-argument function that
-evaluates both arguments and returns the first, in the tradition of Lisp's <code>prog1</code>.  It
-spares a temporary variable, as in this line from Rebol&nbsp;2's IN-DIR:</p>
-
-<pre>also do block change-dir old-dir     ; Rebol 2
-eval block, elide change-dir old-dir  ; Revolt</pre>
-
-<p>The two lines do the same thing, but they are built differently.  ALSO has to take the value it
-returns as an argument, so the reader must find where its first argument ends to see what is being
-kept, and both expressions are tied into one call.  In Lisp the parentheses of
-<code>(prog1 a b)</code> show where <code>a</code> ends; Rebol has no delimiters, so finding the end of
-ALSO's first argument means knowing the arity of every word after it.  ELIDE takes a single argument and simply
-contributes nothing, so the kept expression is written as usual, and the elided one may be moved onto
-its own line, or into the middle of a CASE as above, where ALSO could not go.  (Revolt has since given
-the name ALSO to an infix construct in the family of THEN and ELSE: it runs its branch when the value
-on its left is not a failure, and passes that value through unchanged.)</p>
-
-<p>The designs in this paper were developed in Revolt (formerly Ren-C) over several
-years, and the record of alternatives considered is on the project's forum&nbsp;[11,&nbsp;12].</p>
-</section>
-
-<section>
-<h2><span class="secnum">3</span>Isotope Foundation and Two Kinds of Nothing</h2>
-
-<p>This paper builds on the value-isotope model developed in <i>Quotation Below Zero: Isotopes and the
-Lifting Ladder</i>&nbsp;[15].  Briefly, forms sharing a <em>base</em> value differ in their quoting or
-signal state: <em>elements</em> (plain, quoted, and <em>quasiform</em> values such as
-<code>~null~</code>) can occupy list slots, while <em>antiforms</em> live one rung below zero and cannot
-be stored in lists.  The console displays antiforms between backslashes (for example,
-<code>\~null~\</code>).  LIFT moves any value one rung up its ladder into an element, and UNLIFT moves
-it back down; evaluation of a literal quasiform crosses back below zero.</p>
-
-<p>For a reader who does not need the isotope machinery, the essential mapping is this:</p>
+<p>The consumer needs three possible instructions.  Suppose it is holding
+the answer 42 when the next step finishes.</p>
 
 <table>
-<caption>Table 1. General result states and their Revolt forms</caption>
-<tr><th>Concept</th><th>Required behavior</th><th>Revolt realization</th></tr>
-<tr><td>ordinary result</td><td>becomes the step's result</td><td>an element or stable value</td></tr>
-<tr><td>licensed no-result</td><td>vanishes from a sequence when its producer permits it</td><td>light void (<code>~</code> when lifted)</td></tr>
-<tr><td>unlicensed or preserved no-result</td><td>is distinct from an ordinary result but cannot vanish</td><td>heavy void (<code>~()~</code> when lifted)</td></tr>
+<caption>Table 1. What happens to an earlier answer?</caption>
+<tr><th>What reaches the consumer</th><th>Action</th><th>New answer</th></tr>
+<tr><td>An ordinary result, say 7</td><td>Replace</td><td>7</td></tr>
+<tr><td>Light void, permitted to vanish</td><td>Keep</td><td>42</td></tr>
+<tr><td>Heavy void</td><td>Replace</td><td>Explicit absence</td></tr>
 </table>
 
-<p>Neither the producer-license rule nor the two-state protocol depends on quotation.
-Quotation supplies Revolt's convenient lossless transport for the states.</p>
+<p>Table&nbsp;1 assumes the earlier answer may be replaced.  Section&nbsp;4.4
+explains when Revolt diagnoses a discarded result instead.  The table could be
+implemented with three tags in any interpreter.  Revolt makes these outcomes
+available to programs in the language itself.</p>
 
-<p>Storage locations form three nested classes, <b>Element &sub; Stable &sub; Value</b>&nbsp;[15].
-Stable antiforms (such as <code>\~null~\</code> and splices) can pass through ordinary variables and
-parameters but not lists.  Unstable antiforms&mdash;voids, packs (including failures), trash, and
-actions&mdash;can be held intact only in <code>^</code> ("meta") variables and parameters.  Assigning an
-unstable antiform to an ordinary variable resolves it on the spot: a pack <em>decays</em> to its first
-item, a void unsets the variable, and a failure escalates to a panic.  No list slot ever holds an
-antiform, and LIFT lets generic code record and replay any value without knowing which signal it
-received.</p>
+<h3><span class="secnum">3.1</span>How the two voids are represented</h3>
 
-<h3><span class="secnum">3.1</span>Two kinds of nothing</h3>
+<p>In the terminology of <i>Quotation Below Zero</i>&nbsp;[1], the forms of a
+common underlying value are its <em>isotopes</em>.  An <em>antiform</em> is a
+form at quotation level &minus;1.  It can be returned by a function but cannot
+occupy a list slot.  LIFT moves it up to a storable <em>quasiform</em> at level 0.
+UNLIFT restores the antiform.  The two voids use different bases.</p>
 
-<p>Two unstable antiforms represent nothing (Figure&nbsp;1):</p>
 <ul>
-<li><b>VOID!</b>, the antiform of BLANK! (Revolt's invisible unit type), which lifts to a bare
-<code>~</code>.  This is the "light" void that may vanish.</li>
-<li>The <b>heavy void</b>, an empty PACK!, which lifts to <code>~()~</code>.  It is also nothing, and
-decays to nothing in contexts that need a value, but as the result of a step it is a result like any
-other: it does not vanish.</li>
+<li><b>Light void</b> is VOID!, the antiform of a blank.  Its lifted form is
+a single tilde, <code>~</code>.</li>
+<li><b>Heavy void</b> is a PACK! with zero results.  A pack is the antiform
+of a parenthesized list called a group.  An empty pack lifts to <code>~()~</code>.</li>
 </ul>
 
 <figure>
@@ -222,15 +215,15 @@ other: it does not vanish.</li>
   <rect x="28" y="14" width="248" height="84" rx="4" class="vbox"/>
   <text x="152" y="34" text-anchor="middle" class="vhdr">Light void (VOID!)</text>
   <text x="152" y="55" text-anchor="middle" class="vcode">lift &rArr; ~ &nbsp;|&nbsp; antiform of blank</text>
-  <text x="152" y="74" text-anchor="middle" class="vsub">unstable &middot; vanishes only from</text>
-  <text x="152" y="88" text-anchor="middle" class="vemph">a VANISHABLE producer</text>
+  <text x="152" y="74" text-anchor="middle" class="vsub">when permitted to vanish,</text>
+  <text x="152" y="88" text-anchor="middle" class="vemph">preserves the previous answer</text>
 
   <!-- Heavy void -->
   <rect x="324" y="14" width="248" height="84" rx="4" class="vhvy"/>
   <text x="448" y="34" text-anchor="middle" class="vhdr">Heavy void (empty PACK!)</text>
   <text x="448" y="55" text-anchor="middle" class="vcode">lift &rArr; ~()~ &nbsp;|&nbsp; antiform of ()</text>
-  <text x="448" y="74" text-anchor="middle" class="vsub">unstable &middot; decays to nothing,</text>
-  <text x="448" y="88" text-anchor="middle" class="vemph">but does not vanish from a step</text>
+  <text x="448" y="74" text-anchor="middle" class="vsub">contributes an explicit absence</text>
+  <text x="448" y="88" text-anchor="middle" class="vemph">supersedes the previous answer</text>
 
   <!-- Busting arrow between them -->
   <line x1="278" y1="56" x2="321" y2="56" stroke="#000" stroke-width="1.3" marker-end="url(#varr)"/>
@@ -250,91 +243,110 @@ other: it does not vanish.</li>
 &gt;&gt; lift eval [if null [1]]
 == ~()~</pre>
 
-<p>Both are unstable, so neither can be stored in a list or read from a plain variable by accident.
-The distinction between them is the whole of ghost busting.</p>
+<p>Both voids are unstable.  A meta variable, written with a leading
+<code>^</code>, can hold either intact.  Ordinary assignment of a light void
+unsets the variable.  An empty pack has no first item to select, so a request
+to convert it to a single ordinary value fails.</p>
+
+<pre>&gt;&gt; x: ~()~
+** PANIC: Empty PACK! cannot decay to single value</pre>
+
+<p>Revolt also has <code>null</code>, its false value.  An IF with a false condition
+and no alternative returns light void.  In the block above that result becomes
+heavy.  The distinction is between the condition we tested, the answer IF gave,
+and the answer the block delivered.  We turn now to the conversion between the
+last two.</p>
 </section>
 
 <section>
-<h2><span class="secnum">4</span>Ghost Busting</h2>
+<h2 id="ghost-busting"><span class="secnum">4</span>Ghost Busting</h2>
 
-<h3><span class="secnum">4.1</span>The rule</h3>
+<h3><span class="secnum">4.1</span>Permission belongs to the step producer</h3>
 
-<div class="rule">
-<p><b>Rule (ghost busting).</b> In a multi-step evaluation, a light void that results from a step
-vanishes only if it was returned by a function marked VANISHABLE.  A light void from any other source
-is converted to a heavy void.</p>
-<p><b>Locality invariant.</b> The decision to vanish can be made from the identity of the step's
-producer, before inspecting the result it happens to return.</p>
-</div>
+<p>Pass the two calls from Section&nbsp;2 directly to LIFT to inspect their results.</p>
 
-<p>COMMENT, ELIDE, ASSERT and IDENTITY are vanishable.  IF, EVAL, and every user function by default,
-are not:</p>
+<pre>&gt;&gt; lift comment "TODO"
+== ~
 
-<pre>&gt;&gt; x: 1 + 2 comment "ignored"
-== 3
+&gt;&gt; lift eval [comment "TODO"]
+== ~</pre>
 
-&gt;&gt; x: 1 + 2 if null [10]
-== \~()~\  ; antiform (pack!) "heavy void"</pre>
+<p>The results are identical.  Only the first call may vanish.  What differs
+is the <em>step producer</em>, the operation that delivers the result to the
+surrounding sequence.  In Section&nbsp;2, COMMENT delivers its result directly
+to the first sequence.  In the second, COMMENT runs inside the block and EVAL
+answers for the block as a whole.</p>
 
-<p>In the second case IF returns a light void, which is busted to a heavy void, and that becomes the
-result in place of the 3.  (The console shows an antiform as its quasiform between backslashes.)  The
-motivating example now behaves as written:</p>
+<p>For a function call, permission comes from the VANISHABLE property of the
+function actually called.  A trailing slash lets us inspect the function itself.</p>
 
-<pre>&gt;&gt; code: [comment "TODO"]
+<pre>&gt;&gt; lift vanishable? comment/
+== ~okay~
 
-&gt;&gt; lift eval [mode: &lt;reading&gt;, eval code]
-== ~()~</pre>
+&gt;&gt; lift vanishable? eval/
+== ~null~</pre>
 
-<p>The result is the heavy void produced by EVAL, not <code>&lt;reading&gt;</code>.</p>
+<p>Here <code>~okay~</code> and <code>~null~</code> record true and false.
+When a step needs permission to vanish, the evaluator applies one rule.</p>
 
-<p>The rule satisfies a <b>locality</b> property: whether a step may vanish is determined by which
-function the step calls, which is visible in the code, and not by the value that function happens to
-return.  A reader who sees COMMENT knows the step vanishes; a reader who sees EVAL knows it does
-not.</p>
+<div class="rule"><p><b>Ghost busting.</b> If a step delivers a light void without
+permission to vanish, replace it with a heavy void.  Leave every other result alone.</p></div>
 
-<p>Non-function sources of voids are busted too, because no vanishable function produced them.  Reading
-a <code>^</code> variable that holds a void, or evaluating a bare <code>~</code>, gives a void whose
-presence depends on data:</p>
+<p>A new function has no permission to vanish by default.  Neither a variable
+read nor a literal grants it.  Parentheses pass the decision inward
+(Section&nbsp;4.6).</p>
 
 <pre>&gt;&gt; ^r: comment "hi"
 
 &gt;&gt; x: 1 + 2 ^r
-== \~()~\  ; antiform (pack!) "heavy void"
+== \~()~\  ; antiform (pack!)
 
 &gt;&gt; x: 1 + 2 ~
-== \~()~\  ; antiform (pack!) "heavy void"</pre>
+== \~()~\  ; antiform (pack!)</pre>
+
+<p>Reading <code>^r</code> is a new step.  Its light void meets the same
+check as the one from the literal <code>~</code>.</p>
 
 <h3><span class="secnum">4.2</span>Opting in</h3>
 
-<p>When vanishing is wanted, it is requested at the use site.  <code>^</code>, written alone before
-an expression, is IDENTITY, which is vanishable, so a light void passing through it vanishes.  GHOSTLY
-additionally makes heavy voids vanish.  Functions opt in at definition with VANISHABLE, and the property
-can be queried:</p>
+<p>Written alone, <code>^</code> is IDENTITY, a vanishable function that
+returns its argument.  It lets light void vanish and passes heavy void through.
+GHOSTLY lets either vanish.</p>
 
-<pre>&gt;&gt; 1 + 2 ^ eval [comment "TODO"]
-== 3
+<pre>&gt;&gt; mode: &lt;reading&gt;, ^ eval [comment "TODO"]
+== &lt;reading&gt;
 
-&gt;&gt; 1 + 2 ^ ^r
-== 3
+&gt;&gt; mode: &lt;reading&gt;, ^ ~()~
+== \~()~\  ; antiform (pack!)
 
-&gt;&gt; note: vanishable func [message] [return ~]
+&gt;&gt; mode: &lt;reading&gt;, ghostly ~()~
+== &lt;reading&gt;
+
+&gt;&gt; mode: &lt;reading&gt;, ^ 42
+== 42</pre>
+
+<p>The producer determines whether a step <em>may</em> vanish.  The result determines
+whether it does.  In the last example, even a vanishable function contributes 42.</p>
+
+<p>A function author can grant permission at definition time.  Here NOTE accepts
+a message and returns a light void.  Only the VANISHABLE declaration lets that
+void leave the preceding sum in force.</p>
+
+<pre>&gt;&gt; note: vanishable func [message] [return ~]
 
 &gt;&gt; 1 + 2 note "this vanishes"
-== 3
+== 3</pre>
 
-&gt;&gt; vanishable? eval/
-== ~null~</pre>
+<p>ELIDE, COMMENT and ASSERT also opt in.  Reserve the declaration for functions
+whose callers routinely expect them to vanish.  If only one caller wants that
+behavior, it can use ELIDE.</p>
 
-<p>Without VANISHABLE, the NOTE function above busts its own void.  VANISHABLE is meant to be rare:
-ELIDE already gives any expression vanishing behavior at a call site, so a function should be
-vanishable only when vanishing is its entire purpose.</p>
+<h3><span class="secnum">4.3</span>A branch that ran and returned nothing</h3>
 
-<h3><span class="secnum">4.3</span>Why two voids are better than one</h3>
-
-<p>A heavy void is still nothing, so busting rarely changes what a correct program computes.  Where
-the distinction matters, it carries information.  A branch that runs and produces nothing yields a
-heavy void, so ELSE can tell "the branch did not run" (light void) from "the branch ran and produced
-nothing":</p>
+<p>There is a second reason to construct a heavy void.  A conditional must
+distinguish a branch that did not run from one that ran and produced nothing.
+Before ELSE inspects the result, IF makes a void from a taken branch heavy.
+An untaken IF supplies a light void directly to ELSE.</p>
 
 <pre>&gt;&gt; lift if 10 = 10 [comment "branch ran"] else [&lt;else&gt;]
 == ~()~
@@ -342,66 +354,82 @@ nothing":</p>
 &gt;&gt; if 10 = 20 [comment "branch ran"] else [&lt;else&gt;]
 == &lt;else&gt;</pre>
 
-<p>Loop bodies show the safety benefit.  In the following, the body's last step is an IF that yields a
-void for even numbers:</p>
+<p><b>When an iteration contributes nothing.</b> A loop has two consumers.
+MAP-EACH evaluates a body for each input and collects its results.  Here
+<code>'x</code> names the loop variable and <code>odd?</code> tests its parity.</p>
 
 <pre>plusones: copy []
-map-each 'x [1 2 3 4 5] [
+result: map-each 'x [1 2 3 4 5] [
     append plusones x + 1
     if odd? x [x * 10]
 ]
-; == [10 30 50]</pre>
+assert [plusones = [2 3 4 5 6]]
+assert [result = [10 30 50]]</pre>
 
-<p>Were the IF's void to vanish, the body's result for even <code>x</code> would be the result of the
-APPEND (the whole <code>plusones</code> block), which would be added to the output.  Busted, it is a
-heavy void, which MAP-EACH treats as "add nothing".</p>
+<p>Follow the iteration for <code>x = 2</code>.  APPEND updates <code>plusones</code>
+to <code>[2 3]</code> and returns that list.  IF produces a light void.
+If it vanished, the whole list would be the answer to this iteration.
+Instead the evaluator makes the void heavy, replacing the list.  MAP-EACH
+receives the heavy void and adds no item to its output.</p>
 
-<p>Operations that build lists from expressions choose their own policy.  COMPOSE drops a void
-(<code>compose [a (if null [1]) b]</code> is <code>[a b]</code>), which is the idiomatic way to include
-an item conditionally; REDUCE, which promises one value per expression, refuses it.</p>
+<div class="rule"><p><b>Two decisions.</b> Inside the body, the heavy void
+supersedes the earlier result.  Outside the body, the collector chooses to omit
+it.  Omitting an item from the output cannot bring back the APPEND result.</p></div>
 
-<h3><span class="secnum">4.4</span>Discarded results</h3>
+<h3 id="discard"><span class="secnum">4.4</span>Discarded results</h3>
 
-<p>Busting alone would turn some vanishing bugs into silent wrong values: a heavy void where the author
-expected an earlier result.  The second rule makes those residual cases loud.  It is
-deliberately separate from the representation of nothing: languages can adopt
-producer-licensed vanishing without adopting this stricter diagnostic if they
-prefer context-sensitive analysis or an explicit discard operator.</p>
+<p>Both an assignment and a bare sum can produce 3.  Only the assignment
+gives an independent reason to compute it if the answer will be replaced.</p>
 
-<div class="rule">
-<p><b>Rule (discarded results).</b> When a step produces a result (any value other than a light void),
-and the previous step's result was produced without side effects, the evaluator raises an error.</p>
-</div>
+<pre>&gt;&gt; x: 1 + 2 if null [10]
+== \~()~\  ; antiform (pack!)
 
-<p>Literals, arithmetic, and calls to functions marked PURE produce results without side effects.
-Calls to other functions, and assignments, do not.  So <code>print "hi" 20</code> is fine, while
-<code>10 20</code> is an error.  Busting can trigger it: in <code>1 + 2 if null [10]</code>, the heavy
-void from IF displaces the 3, which had no side effects, so the evaluator reports that a result was
-discarded.  (With <code>x: 1 + 2</code> in place of <code>1 + 2</code>, as in Section&nbsp;4.1, the
-earlier step is an assignment, and the heavy void is simply the result.)  A related rule applies to failures:
-a failure that is not consumed by the step that produced it becomes a panic before the next step runs,
-since by then later code may depend on the operation having succeeded.</p>
+&gt;&gt; 1 + 2 if null [10]
+** PANIC: Pure evaluation product discarded: 3
 
-<p>Together, the rules leave three outcomes for a step that yields nothing when its author did not
-expect it to.  If the step is marked vanishable, the author asked for vanishing.  Otherwise the result
-is a heavy void, which is harmless if nothing uses it and visible if anything does, and the evaluator
-raises an error if the busting would hide a side-effect-free result.</p>
+&gt;&gt; 1 + 2 comment "still pending" 4
+** PANIC: Pure evaluation product discarded: 3</pre>
 
-<h3><span class="secnum">4.5</span>Evaluation, operationally</h3>
+<p>In the first two examples, ghost busting turns IF's light void into a heavy
+void.  The assignment permits that heavy void to replace the 3.  The bare sum
+leaves a <em>protected answer</em>.  Any attempt to displace it triggers a
+diagnostic&nbsp;[6].</p>
 
-<p>The multi-step evaluator keeps one <em>primed</em> result <i>p</i> and a flag <i>d</i> recording
-whether <i>p</i> may be discarded without hiding a side-effect-free computation.  Initially
-<i>p</i> is a light void, which is not a contributing result, and <i>d</i> is true.  For each
-step, producing value <i>r</i> by calling or evaluating source <i>s</i>:</p>
+<p>The final example shows why a vanishing step must preserve both the answer
+<em>and its discard status</em>.  The intervening comment cannot excuse losing the 3.</p>
+
+<p>Revolt classifies steps without trying to detect every effect.  Literals, variable
+reads and PURE calls normally protect their results.  Assignments and other calls
+permit replacement even if a particular call did no observable work.</p>
+
+<h3><span class="secnum">4.5</span>The sequence evaluator</h3>
+
+<p>The evaluator keeps a pending answer <var>p</var> and two flags.
+The discard flag <var>d</var> says whether the pending answer may be displaced.
+The busting flag <var>b</var> says whether an incoming light void needs
+permission to vanish.</p>
+
+<p>Initially <var>p</var> is light void and <var>d</var> is true.  The surrounding
+construct sets the initial value of <var>b</var>.  CASE, for example, must
+protect the position of its first condition even before it has an answer
+(Section&nbsp;8).  Once a step contributes an answer, busting stays active
+for the rest of the sequence.</p>
+
+<p>For each step <var>s</var> that finishes normally with result <var>r</var>,
+proceed as follows&nbsp;[7].</p>
 
 <ol class="algo">
-<li>If busting is active, <i>r</i> is a light void, and <i>s</i> is not a vanishable function call,
-let <i>r</i> be the heavy void.</li>
-<li>If <i>r</i> is a light void, leave (<i>p</i>, <i>d</i>) unchanged and continue.</li>
-<li>Otherwise, if <i>d</i> is false, raise "discarded result".  If <i>r</i> is a failure and this is
-not the last step, raise it.  Set <i>p</i> := <i>r</i> and <i>d</i> := whether <i>s</i> had side
-effects.</li>
+<li>If <var>b</var> is true and <var>r</var> is light void without permission to
+vanish, change <var>r</var> to heavy void.</li>
+<li>If <var>r</var> is still light void, keep the entire state and continue.</li>
+<li>If <var>d</var> is false, report a discarded result.  Otherwise accept
+<var>r</var> as the new <var>p</var>, record its discard status in <var>d</var>,
+and set <var>b</var> to true.</li>
 </ol>
+
+<p>The sequence returns <var>p</var>, still light void if no step contributed.
+A separate check stops evaluation on an unhandled failure before the final step.
+Waiting to see if the next step vanishes would let it run after a failed prerequisite.</p>
 
 <figure>
 <svg viewBox="0 0 600 184" width="560" height="172" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Decision flow for one step of the ghost-busting evaluator.">
@@ -424,7 +452,7 @@ effects.</li>
   <!-- Step input -->
   <rect x="14" y="54" width="110" height="44" rx="4" class="sbox"/>
   <text x="69" y="73" text-anchor="middle" class="sbld">Step result</text>
-  <text x="69" y="88" text-anchor="middle" class="smono">r from source s</text>
+  <text x="69" y="88" text-anchor="middle" class="smono">r from step s</text>
 
   <!-- Decision 1: light void? -->
   <line x1="124" y1="76" x2="152" y2="76" stroke="#222" stroke-width="1.1" marker-end="url(#farr)"/>
@@ -438,15 +466,15 @@ effects.</li>
   <text x="224" y="23" text-anchor="start" class="slbl">yes</text>
 
   <rect x="298" y="8" width="144" height="40" rx="4" class="sdia"/>
-  <text x="370" y="25" text-anchor="middle" class="stxt">busting active &amp;&amp;</text>
-  <text x="370" y="39" text-anchor="middle" class="stxt">s not vanishable?</text>
+  <text x="370" y="25" text-anchor="middle" class="stxt">busting active and</text>
+  <text x="370" y="39" text-anchor="middle" class="stxt">no permission?</text>
 
   <!-- Not busting / vanishable => vanish -->
   <line x1="442" y1="28" x2="468" y2="28" stroke="#222" stroke-width="1.1" marker-end="url(#farr)"/>
   <text x="454" y="22" text-anchor="middle" class="slbl">no</text>
   <rect x="470" y="8" width="116" height="40" rx="4" class="sout"/>
   <text x="528" y="25" text-anchor="middle" class="sbld">Vanish</text>
-  <text x="528" y="39" text-anchor="middle" class="smono">keep (p, d)</text>
+  <text x="528" y="39" text-anchor="middle" class="smono">keep (p, d, b)</text>
 
   <!-- Busting & not vanishable => r := ~()~ down into update path -->
   <line x1="370" y1="48" x2="370" y2="96" stroke="#222" stroke-width="1.1" marker-end="url(#farr)"/>
@@ -468,7 +496,7 @@ effects.</li>
   <text x="454" y="114" text-anchor="middle" class="slbl">yes</text>
   <rect x="470" y="98" width="116" height="44" rx="4" class="sout"/>
   <text x="528" y="116" text-anchor="middle" class="sbld">Commit step</text>
-  <text x="528" y="130" text-anchor="middle" class="smono">p := r; d := eff(s)</text>
+  <text x="528" y="130" text-anchor="middle" class="smono">p := r, update d, b</text>
 
   <!-- d = false => error -->
   <line x1="370" y1="142" x2="370" y2="152" stroke="#222" stroke-width="1.1" marker-end="url(#farr)"/>
@@ -476,41 +504,58 @@ effects.</li>
   <rect x="298" y="154" width="144" height="24" rx="4" class="serr"/>
   <text x="370" y="170" text-anchor="middle" class="sbld">error: discarded result</text>
 </svg>
-<figcaption>Figure 2. One step of the ghost-busting evaluator (<code>eff(s)</code> is true when <code>s</code> has side effects).</figcaption>
+<figcaption>Figure 2. One step of a sequence. Only the upper path preserves the previous answer.</figcaption>
 </figure>
 
-<p>The block's result is <i>p</i>.  There are two modes, which differ only in when busting becomes
-active.  Evaluating a BLOCK! (EVAL, or any construct that steps through a block) busts from the first
-step, so that the result of a block is the composition of identical EVAL:STEP operations.  A GROUP!
-inherits the mode of the step in which it appears, and when it starts out not busting it begins busting
-as soon as it has seen a result.  This preserves the equivalence of <code>e</code> and
-<code>(e)</code>: a group consisting only of <code>if null [1]</code> is a light void where
-<code>if null [1]</code> would be (as an argument, or as the first thing typed at the console), and is
-busted where <code>if null [1]</code> would be busted.</p>
+<p><b>Why the safety condition follows.</b> After the first contribution,
+<var>b</var> stays true.  A step without permission either produces something
+other than light void or has its light void made heavy by rule 1.  It cannot take
+rule 2.  Rule 3 therefore replaces the answer or stops evaluation, as required
+by Section&nbsp;1.  A replacement may happen to equal the previous answer.</p>
 
-<p>In the implementation, the producer check costs one flag test per function call, and recognizing a
-void costs one byte comparison, since a cell's position on the lifting ladder and its type are encoded
-together in a single header byte&nbsp;[13].</p>
+<h3 id="group"><span class="secnum">4.6</span>How parentheses exposed a bug</h3>
 
-<h3><span class="secnum">4.6</span>An instructive bug</h3>
+<p>EVAL of a block starts with busting active, so each step agrees with EVAL:STEP,
+the operation that executes one block step.  A parenthesized group inherits
+the surrounding mode.  As an argument it can start with busting off.  There is
+no earlier answer to expose until its first contribution turns protection on.</p>
 
-<p>While preparing this paper we found that GROUP! did not follow the inheritance rule above: it always
-began in the non-busting mode.  As a result, <code>x: 1 + 2 (if null [10])</code> returned 3, and
-<code>mode: &lt;reading&gt;, (eval code)</code> returned <code>&lt;reading&gt;</code>.  A pair of
-parentheses had reintroduced exactly the data-dependent vanishing the rule exists to prevent.  The
-fix was one line.  We mention it because it shows what the locality property buys: the bug was found
-by asking, for each kind of step, "can this vanish because of data rather than code?", and the GROUP!
-was the one source for which the answer was yes.</p>
+<pre>&gt;&gt; lift eval [if null [10]]
+== ~()~
+
+&gt;&gt; lift (if null [10])
+== ~</pre>
+
+<p>While preparing this paper we found that groups <em>always</em> started
+with busting off.  That works for the argument to LIFT above.  After an
+assignment, however, adding parentheses used to expose the 3.  Here is the
+corrected behavior.</p>
+
+<pre>&gt;&gt; x: 1 + 2 if null [10]
+== \~()~\  ; antiform (pack!)
+
+&gt;&gt; x: 1 + 2 (if null [10])
+== \~()~\  ; antiform (pack!)
+
+&gt;&gt; 1 + 2 (comment "still vanishes")
+== 3</pre>
+
+<p>Always busting on entry would make the group passed to LIFT return heavy
+void.  Busting every void on exit would prevent the group containing COMMENT
+from vanishing.  Instead, permission is checked inside the group.
+An empty group, or one whose steps all vanish, can itself vanish.</p>
 </section>
 
 <section>
-<h2><span class="secnum">5</span>A User-Level Dialect: UPARSE</h2>
+<h2><span class="secnum">5</span>Vanishing in a Parser Written in Revolt</h2>
 
-<p>Revolt's PARSE is written in the language itself as a library of <em>combinators</em>&nbsp;[14].
-Each combinator is a function that takes an input position and returns a synthesized result and a new
-position, or a failure if it does not match.  A rule block is a sequence of combinators whose result is
-the result of its last rule, just as a code block's result is its last step's.  This makes PARSE an
-expression language as well as a matcher:</p>
+<p>Revolt's PARSE library, UPARSE, sequences functions called
+<em>combinators</em>&nbsp;[8].  A successful match returns a result and a new
+input position, along with bookkeeping for deferred work.  A rule block keeps
+the last contributing result.</p>
+
+<p>SOME matches one or more occurrences and returns the last match.  TALLY counts
+matches.  All three examples consume all six characters.</p>
 
 <pre>&gt;&gt; parse "aaabbb" [some "a" some "b"]
 == "b"
@@ -521,8 +566,9 @@ expression language as well as a matcher:</p>
 &gt;&gt; parse "aaabbb" [tally "a" elide some "b"]
 == 3</pre>
 
-<p>ELIDE is an ordinary combinator, defined in the library with the same VANISHABLE marker that
-functions use (<code>return ()</code> returns a light void, which lifts to <code>~</code>):</p>
+<p>ELIDE suppresses the result of matching the <code>b</code>s but retains the
+new input position.  TRAP propagates a mismatch.  On success, <code>return ()</code>
+produces a light void, which lifts to <code>~</code>.</p>
 
 <pre>'elide vanishable combinator [
     "Transform a result-bearing combinator into one that has no result"
@@ -534,9 +580,10 @@ functions use (<code>return ()</code> returns a light void, which lifts to <code
     return ()
 ]</pre>
 
-<p>The BLOCK! combinator, which sequences rules, applies ghost busting itself.  The relevant lines are
-these, where <code>can-vanish</code> is true if the rule's combinator is vanishable or was preceded by
-<code>^</code>:</p>
+<p>The library implements the permission check in its BLOCK! combinator.  It
+queries the rule with VANISHABLE? before running it.  Either that property or
+an explicit <code>^</code> in the rule sets <code>can-vanish</code>.  The following
+excerpt runs after a successful match has already updated the input position.</p>
 
 <pre>either light-void? ^subresult [
     if not can-vanish [
@@ -546,140 +593,210 @@ these, where <code>can-vanish</code> is true if the rule's combinator is vanisha
     ^result: ^subresult  ; overwrite only if not ghost
 ]</pre>
 
-<p>Because VANISHABLE and VANISHABLE? are available to every program, users can add vanishing
-combinators of their own, and the library treats them exactly as it treats ELIDE.  Below,
-<code>mark</code> records the input position and vanishes; <code>mark2</code> is identical except
-that it is not marked vanishable:</p>
+<h3><span class="secnum">5.1</span>Changing just the permission</h3>
+
+<p>Both markers record the current input position and return light void.
+Only <code>mark</code> gets permission to vanish.</p>
 
 <pre>seen: copy []
 combs: copy default-combinators
-combs.mark: vanishable combinator [
-    return: [void!]
-    input [any-series?]
-][
-    append seen index of input
-    return ()
+make-marker: func [] [
+    return combinator [
+        return: [void!]
+        input [any-series?]
+    ][
+        append seen index of input
+        return ()
+    ]
 ]
+combs.mark: vanishable make-marker
+combs.mark2: make-marker</pre>
 
-parse:combinators "aab" [some "a" mark "b" mark] combs
-; == "b", and seen is [3 4]
-parse:combinators "aab" [some "a" "b" mark2] combs
-; == ~()~ (heavy void, as a lift)
-parse:combinators "aab" [some "a" "b" ^ mark2] combs
-; == "b"</pre>
+<pre>&gt;&gt; parse:combinators "aab" [some "a" mark "b" mark] combs
+== "b"
 
-<p>The comparison with Haskell's applicative parsers&nbsp;[6] is instructive.  There,
-<code>p &lt;* q</code> runs both parsers and keeps the result of <code>p</code>; result selection is
-expressed by choosing an operator at each point of composition.  In UPARSE, a combinator declares once
-whether it contributes a result, and sequencing is uniform.  The cost is that the property is dynamic
-rather than typed; the benefit is that a block of rules reads as a sequence, and that dialect authors
-inherit the evaluator's discipline instead of reinventing it.</p>
+&gt;&gt; seen
+== [3 4]
+
+&gt;&gt; lift parse:combinators "aab" [some "a" "b" mark2] combs
+== ~()~
+
+&gt;&gt; parse:combinators "aab" [some "a" "b" ^ mark2] combs
+== "b"</pre>
+
+<p>Positions count from 1.  The first parse logs the positions before and after the <code>b</code>.
+In the second, <code>mark2</code> displaces the match with heavy void.  The third
+grants permission at the call site.  The interpreter is unchanged throughout.</p>
+
+<p>In Haskell's applicative style&nbsp;[9], <code>p &lt;* q</code> runs the
+parsers in order and keeps the left result on success.  In UPARSE a rule can
+declare once that it may vanish wherever it appears.  A rule author can also
+write <code>elide q</code> for one use.  The two techniques put the decision at
+different points in the composition.</p>
 </section>
 
 <section>
-<h2><span class="secnum">6</span>Beyond Voids</h2>
+<h2 id="replay"><span class="secnum">6</span>What Survives a Round Trip?</h2>
 
-<p>Ghost busting relies on isotopes, and the same value-isotope foundation carries Revolt's other
-signals&mdash;multiple returns (packs), definitional errors (failures), splicing, and logic
-(<code>\~null~\</code> and <code>\~okay~\</code>).  See <i>Quotation Below Zero</i>&nbsp;[15] for the
-full account of those signals, the laws of LIFT and UNLIFT, and how a gap in LIFT's image encodes
-failures without adding a new datatype.</p>
+<p>The companion paper&nbsp;[1] requires UNLIFT(LIFT(<var>v</var>)) = <var>v</var>.
+That law invites a test.  If we record the result of a vanishing function and
+replay it, should the replay vanish too?</p>
+
+<pre>&gt;&gt; saved: lift comment "TODO"
+== ~
+
+&gt;&gt; lift unlift saved
+== ~
+
+&gt;&gt; mode: &lt;reading&gt;, unlift saved
+== \~()~\  ; antiform (pack!)
+
+&gt;&gt; mode: &lt;reading&gt;, ^ unlift saved
+== &lt;reading&gt;</pre>
+
+<p>UNLIFT recovers exactly the light void that COMMENT returned.  In the second
+expression, LIFT receives it directly.  In the third, UNLIFT completes a step and
+has no permission to vanish.  In the fourth, IDENTITY completes the step and
+does have permission.</p>
+
+<div class="rule"><p><b>What the record preserves.</b> The record determines which
+value comes back.  The call that delivers it determines whether that value may
+leave a previous answer in force.</p></div>
+
+<p>This separation lets a generic recorder honor the lifting law without granting
+every replay the privileges of the original producer.  It also explains why
+the conversion to heavy void must wait until a result reaches a step boundary.
+Converting it inside UNLIFT would break the second example.</p>
 </section>
 
 <section>
 <h2><span class="secnum">7</span>Related Work</h2>
 
-<p><b>Perl.</b> In list context, an empty list contributes no elements, so <code>(1, f(), 2)</code> has
-two or three elements depending on <code>f</code>.  N.&nbsp;Rubin's "The Perl Jam"&nbsp;[2]
-showed this producing exploitable bugs when a function returning a list was called inside a hash
-constructor, shifting keys and values; one example was in Bugzilla.  Perl's empty list is a light
-void with no busting.</p>
+<p><b>ECMAScript completion values.</b> A close precedent appears in the
+semantics of JavaScript statements&nbsp;[10].  Consider the results of evaluating
+two short scripts.</p>
 
-<p><b>Lua.</b> A function call yielding multiple results is adjusted by position&nbsp;[3]: at the end
-of an expression list all results are kept, and elsewhere exactly one is, with <code>nil</code>
-supplied for none.  Vanishing thus depends on syntactic position, which is local, but applies to every
-function, and the distinction is invisible at the call site.</p>
+<table>
+<caption>Table 2. Two ways to end a JavaScript statement list</caption>
+<tr><th>Script passed to <code>eval</code></th><th>Last statement supplies</th><th>Result of <code>eval</code></th></tr>
+<tr><td><code>42; {}</code></td><td>an empty completion value</td><td><code>42</code></td></tr>
+<tr><td><code>42; if (false) {}</code></td><td><code>undefined</code></td><td><code>undefined</code></td></tr>
+</table>
 
-<p><b>Common Lisp and Scheme.</b> <code>(values)</code> returns zero values&nbsp;[4].  A
-single-value context sees <code>nil</code>, so zero values never vanish from a <code>progn</code>; the
-facility serves multiple-value protocols, not invisibility.  <code>multiple-value-list</code> plays a
-role similar to LIFT, reifying the values as data.  Common Lisp's <code>prog1</code> (and the
-<code>begin0</code> of some Schemes) is the historical way to keep an earlier value: like Rebol&nbsp;2's
-ALSO (Section&nbsp;2), it wraps both the value and the effects that follow it.</p>
+<p>For the empty block, the specification's <code>UpdateEmpty</code> operation
+carries forward the earlier value.  The untaken IF supplies <code>undefined</code>,
+which supersedes it.  The correspondence with Table&nbsp;1 is close, although
+<code>undefined</code> is an ordinary JavaScript value.  The specification assigns
+these behaviors to statement forms.  Revolt lets a function author choose whether
+a call may disappear, and lets another program inspect that choice.</p>
 
-<p><b>Clojure.</b> As noted in Section&nbsp;2, <code>#_</code> vanishes at read time but cannot have
-effects, and <code>comment</code> has effects but yields <code>nil</code>&nbsp;[5].</p>
+<p><b>Perl and Lua.</b> A related question arises when constructing lists.
+In Perl list context a call returning an empty list contributes zero items.
+In <code>(1, f(), 2)</code> the position of the final item can thus depend on the
+result of <code>f</code>&nbsp;[11].  Lua usually adjusts a function call in a
+nonfinal expression-list position to one result, supplying <code>nil</code> for
+none, while a final call can contribute all its results&nbsp;[12].  Both examples
+concern the number of items contributed.  The issue in Section&nbsp;1 is which
+step supplies a single answer.</p>
 
-<p><b>Rust.</b> A trailing expression without a semicolon is a block's value, and a semicolon discards
-a value, so discarding is explicit; the <code>#[must_use]</code> attribute warns when a marked value is
-discarded&nbsp;[8].  This is the static counterpart of the discarded-result rule.</p>
+<p class="lisp"><b>Common Lisp.</b> The last form of <code>progn</code> supplies all its
+values&nbsp;[3].  If it returns zero values with <code>(values)</code>, the
+preceding result stays discarded.  To keep an earlier primary value explicitly,
+<code>prog1</code> groups that form with the work that follows it.  Revolt lets
+the later step declare its own behavior independently.</p>
 
-<p><b>Applicative parsing.</b> McBride and Paterson's applicative functors&nbsp;[6] give
-<code>&lt;*</code> and <code>*&gt;</code>, which select results by operator.  See Section&nbsp;5.</p>
+<p><b>Clojure.</b> The reader discards a form prefixed by <code>#_</code> before
+evaluation.  The <code>comment</code> macro ignores its body and yields
+<code>nil</code>&nbsp;[13].  Neither runs the enclosed code for its effects.
+The trace in Section&nbsp;2.1 must run to do its job.</p>
 
-<p><b>Second-class values.</b> The connection between stable antiforms and first-/second-class
-disciplines&nbsp;[1, 7] is developed in <i>Quotation Below Zero</i>&nbsp;[15]; unstable antiforms,
-including both voids, extend that ranking by one class.</p>
+<p><b>Discard diagnostics.</b> Rust's <code>#[must_use]</code> attribute supports a
+warning for unused results of selected types and functions&nbsp;[14].  Revolt
+checks dynamically when another step attempts to displace the current result.
+This is a separate question from permission to vanish.</p>
 </section>
 
 <section>
 <h2><span class="secnum">8</span>Discussion</h2>
 
-<p><b>Cost of the vocabulary.</b> The design asks programmers to learn light and heavy voids,
-vanishability, busting, and lifting.  We think the test of such a design is whether new cases fall out
-of existing rules or need patches of their own.  So far they have fallen out: busting of
-<code>^</code> variables and quasiforms followed from "only functions license vanishing", and the
-GROUP! bug was found because it violated that rule rather than because of a special case.  To keep the
-distinction visible, VOID? refuses to answer for a heavy void, so that a program asks
-ANY-VOID? when either will do.</p>
+<p><b>What is portable.</b> A sequence evaluator needs two outcomes for absence
+and a permission bit on the producer.  A library that interprets its own sequences
+also needs to query that bit.  Revolt exposes the property to both interpreters
+and represents both voids in the value cell&nbsp;[15].</p>
 
-<p><b>Choosing what is vanishable.</b> Some functions sit on the boundary.  PROBE prints its argument
-and returns it, so arguably it should pass a void through unbusted.  Vanishability resembles
-infix-ness: a property of the function, visible to callers and to dialects, which must be designed
-case by case.</p>
+<p><b>What isotopes add.</b> Restrictions on storage have precedents in the
+literature on second-class values&nbsp;[16, 17].  Neither void can enter a list
+directly.  Both can pass through meta parameters and be stored and recovered
+via LIFT and UNLIFT.  LIGHT-VOID? and HEAVY-VOID? distinguish them.
+ANY-VOID? accepts either.</p>
 
-<p><b>What is portable.</b> Another language need not have isotopes, antiforms or a quotation ladder
-to use the safety model.  It needs a distinguishable request to vanish, a distinguishable
-nonvanishing no-result, and metadata that associates vanishing permission with a producer or
-syntactic form.  A dynamically typed interpreter can represent the first two as tagged internal
-results, while a typed language could encode them in control-flow or effect types.  Isotopes are
-Revolt's way of making those states ordinary, reflectable and cheaply transportable.</p>
+<p><b>Limits of locality.</b> Permission belongs to the step's producer, which may
+be a function chosen dynamically.  A vanishable function may inspect data to decide
+whether to return light void.  Granting permission to a general forwarder can
+therefore reintroduce the surprise of Section&nbsp;1.  The choice belongs in
+the function's return contract.</p>
 
-<p><b>Limits of this account.</b> The semantics are given operationally, from a single implementation;
-we have not proven properties such as the <code>e</code> / <code>(e)</code> equivalence formally.
-Revolt is an interpreter whose performance is not competitive with mainstream languages, and the
-claims here are about language design, not efficiency.</p>
+<p><b>Protecting the first condition.</b> CASE has no previous answer to protect
+when it reads its first condition.  It does have a position to protect.
+If the condition vanishes, the next expression takes its place.</p>
+
+<pre>&gt;&gt; case [if null [&lt;a&gt;] &lt;a&gt; [&lt;taken&gt;]]
+** PANIC: Empty PACK! cannot decay to single value
+
+&gt;&gt; case [^ if null [&lt;a&gt;] &lt;a&gt; [&lt;taken&gt;]]
+== &lt;taken&gt;</pre>
+
+<p>A bug found while preparing this paper let the first call take the branch.
+CASE silently skipped the untaken IF and tested the next tag, <code>&lt;a&gt;</code>,
+which counts as true.  CASE now enables ghost busting from the first step&nbsp;[7]
+and rejects the heavy void as a condition.  In the second call, <code>^</code>
+explicitly permits the step to vanish.</p>
 </section>
 
 <section>
 <h2><span class="secnum">9</span>Conclusion</h2>
 
-<p>Invisible expressions are worth having: they let assertions, logging and documentation live inside
-code without disturbing what it computes, and they let user-written dialects do the same.  They are
-safe when two conditions hold.  The value meaning "nothing" must be unable to escape into data, which
-isotopes guarantee.  And the right to vanish must belong to the code at a step, not to the data passing
-through it, which ghost busting guarantees.  The heavy void, which is still nothing but no longer
-vanishes, lets the evaluator enforce the second condition without losing information.</p>
+<p>The trace should run without erasing the total.  A program containing only
+that trace should still be able to tell its caller it produced nothing.
+COMMENT may vanish inside a program.  EVAL must answer for the program as a whole.</p>
+
+<p>Liftability lets a program preserve a result exactly.  Ghost busting lets
+the next program decide what that result is allowed to do.</p>
 </section>
 
 <section class="references">
 <h2>References</h2>
 <ol>
-<li>C. Strachey. Fundamental concepts in programming languages. Lecture notes, 1967.  Reprinted in <i>Higher-Order and Symbolic Computation</i> 13:11&ndash;49, 2000.</li>
-<li>N. Rubin. The Perl Jam: Exploiting a 20 year-old vulnerability. 31st Chaos Communication Congress (31C3), 2014.</li>
-<li>R. Ierusalimschy, L. H. de Figueiredo, W. Celes. <i>Lua 5.4 Reference Manual</i>, section 3.4 (expressions, multiple results).</li>
-<li>ANSI. <i>Common Lisp HyperSpec</i>, entries VALUES and MULTIPLE-VALUE-LIST.</li>
-<li><i>The Clojure Reader</i>, clojure.org/reference/reader (the <code>#_</code> dispatch macro), and <code>clojure.core/comment</code>.</li>
-<li>C. McBride, R. Paterson. Applicative programming with effects. <i>Journal of Functional Programming</i> 18(1):1&ndash;13, 2008.</li>
-<li>L. Osvald, G. Essertel, X. Wu, L. I. Gonz&aacute;lez Alay&oacute;n, T. Rompf. Gentrification gone too far? Affordable 2nd-class values for fun and (co-)effect. OOPSLA 2016.</li>
-<li><i>The Rust Reference</i>, "Diagnostic attributes: must_use".</li>
+<li>B. Dickens. <i><a href="https://revolt.metaeducation.com/assets/papers/isotopes.pdf">Quotation Below Zero: Isotopes and the Lifting Ladder</a></i>. Draft, 2026.</li>
 <li>C. Sassenrath. <i>REBOL/Core Users Guide</i>. REBOL Technologies, 2000.</li>
-<li>Revolt documentation: VOID!, Isotopes, Evaluation, Purity. revolt.metaeducation.com/docs/</li>
-<li>B. Dickens. Why COMMENT vanishes, but not EVAL of COMMENT. Revolt forum, 2025&ndash;2026.</li>
-<li>B. Dickens. A justification of generalized isotopes. Revolt forum, 2022, revised.</li>
-<li>Revolt documentation: The Lifting Ladder (implementation notes).</li>
-<li>Revolt source: <code>src/mezz/uparse.r</code>, github.com/metaeducation/revolt.</li>
-<li>B. Dickens. Quotation Below Zero: Isotopes and the Lifting Ladder. Draft, 2026.</li>
+<li><i>Common Lisp HyperSpec</i>. <a href="https://www.lispworks.com/documentation/HyperSpec/Body/s_progn.htm">PROGN</a>,
+<a href="https://www.lispworks.com/documentation/HyperSpec/Body/m_prog1c.htm">PROG1</a> and
+<a href="https://www.lispworks.com/documentation/HyperSpec/Body/f_values.htm">VALUES</a>.</li>
+<li>B. Dickens. <a href="https://revolt.metaeducation.com/forum/t/why-comment-vanishes-but-not-eval-of-comment/2563">Why COMMENT vanishes, but not EVAL of COMMENT</a>. Revolt forum, 2025&ndash;2026.</li>
+<li>B. Dickens. <a href="https://revolt.metaeducation.com/forum/t/a-justification-of-generalized-isotopes/1918">A justification of generalized isotopes</a>. Revolt forum, 2022, revised.</li>
+<li>Revolt documentation. <a href="https://revolt.metaeducation.com/docs/datatypes/void/">VOID!</a>,
+<a href="https://revolt.metaeducation.com/docs/concepts/evaluation/">Evaluation</a> and
+<a href="https://revolt.metaeducation.com/docs/concepts/purity/">Purity</a>.</li>
+<li>Revolt source. <code>src/core/evaluator/</code>, <code>c-eval.c</code>, <code>c-step.c</code> and <code>c-action.c</code>.
+See also <code>LEVEL_FLAG_VANISHABLE_VOIDS_ONLY</code> in <code>src/include/structs/struct-level.h</code>
+and the fix to CASE in <code>src/core/natives/n-control.c</code>
+(commit <code>7aca4ef67</code>).</li>
+<li>Revolt source. <code>src/mezz/uparse.r</code>, ELIDE and BLOCK! combinators.</li>
+<li>C. McBride, R. Paterson. Applicative programming with effects. <i>Journal of Functional Programming</i> 18(1):1&ndash;13, 2008.
+See also <a href="https://hackage.haskell.org/package/base/docs/Control-Applicative.html">Control.Applicative</a>.</li>
+<li>Ecma International. <i>ECMAScript Language Specification</i>.
+<a href="https://tc39.es/ecma262/multipage/ecmascript-data-types-and-values.html#sec-updateempty">UpdateEmpty</a>,
+<a href="https://tc39.es/ecma262/multipage/ecmascript-language-statements-and-declarations.html#sec-block">Block and StatementList</a>
+and <a href="https://tc39.es/ecma262/multipage/ecmascript-language-statements-and-declarations.html#sec-if-statement">If Statement</a>.</li>
+<li>Perl documentation. <a href="https://perldoc.perl.org/perlsub">Perl subroutines</a> and
+<a href="https://perldoc.perl.org/perldata">Perl data types</a>, list context.</li>
+<li>R. Ierusalimschy, L. H. de Figueiredo, W. Celes. <i><a href="https://www.lua.org/manual/5.4/manual.html#3.4.12">Lua 5.4 Reference Manual</a></i>, section 3.4.12, lists of expressions and multiple results.</li>
+<li>Clojure. <a href="https://clojure.org/reference/reader">The Reader</a> and
+<a href="https://clojuredocs.org/clojure.core/comment">clojure.core/comment</a>.</li>
+<li><i>The Rust Reference</i>. <a href="https://doc.rust-lang.org/reference/attributes/diagnostics.html#the-must_use-attribute">The must_use attribute</a>.</li>
+<li>Revolt documentation. <a href="https://revolt.metaeducation.com/docs/implementation/lifting-ladder/">The Lifting Ladder</a> (implementation notes).</li>
+<li>C. Strachey. Fundamental concepts in programming languages. Lecture notes, 1967.  Reprinted in <i>Higher-Order and Symbolic Computation</i> 13:11&ndash;49, 2000.</li>
+<li>L. Osvald, G. Essertel, X. Wu, L. I. Gonz&aacute;lez Alay&oacute;n, T. Rompf. Gentrification gone too far? Affordable 2nd-class values for fun and (co-)effect. OOPSLA 2016.</li>
 </ol>
 </section>
 

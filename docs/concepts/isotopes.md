@@ -125,7 +125,8 @@ Quoting is what lets code mention a value without running it.  See
 
 ## The Lifting Ladder
 
-Quoting and quasiforms stack up in a fixed order.  From the bottom:
+An isotopic value has two **ladders**.  One climbs from its quasiform,
+and has the antiform as its bottom rung.  From the bottom:
 
 ```text
     antiform        ~null~ (evaluated)     can't go in a list
@@ -134,7 +135,7 @@ Quoting and quasiforms stack up in a fixed order.  From the bottom:
     quoted twice    ''~null~               two quotes, and so on
 ```
 
-A plain value has the same ladder above it, without the bottom two rungs:
+The other climbs from the plain value:
 
 ```text
     plain           foo
@@ -142,7 +143,10 @@ A plain value has the same ladder above it, without the bottom two rungs:
     quoted twice    ''foo
 ```
 
-**LIFT** moves any value up one rung, and **UNLIFT** moves it down one.
+A value never moves to the other ladder.  **LIFT** moves any value up
+one rung of its own ladder, and **UNLIFT** moves it down one.  (Types with
+no antiform, such as integers and strings, have only the plain ladder.)
+The whole arrangement is called the **lifting ladder**.
 LIFT of an antiform is its quasiform, and LIFT of anything else adds a
 quote:
 
@@ -202,7 +206,7 @@ And an antiform can't be quoted, since that would skip the quasi rung:
 quote null
 ```
 
-The ladder has no gaps and no branches.  That's what makes LIFT and
+The ladders have no gaps and no branches.  That's what makes LIFT and
 UNLIFT exact: whatever you lift, unlifting gives back exactly what you
 started with, antiform or not.
 

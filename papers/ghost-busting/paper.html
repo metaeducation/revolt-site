@@ -54,13 +54,17 @@ vacate.  Reader-level elision cannot run code.  A truly vanishing value, like Pe
 unsafe: when a general-purpose operation sometimes returns it, an unrelated earlier result silently
 takes its place.</p>
 
-<p>We present <em>ghost busting</em>, the design used in Revolt (a descendant of Rebol) to make
-vanishing safe.  Building on the value-isotope model introduced in a companion paper&nbsp;[15], we
-separate two kinds of nothing: a <em>light void</em> (the antiform of blank, lifting to <code>~</code>)
-and a <em>heavy void</em> (an empty pack, lifting to <code>~()~</code>).  A light void vanishes only
-when produced by a function that declares itself vanishable; any other light void is converted to a
-heavy void that does not vanish.  Whether a step can vanish therefore depends on the code at that step,
-never on the data flowing through it.</p>
+<p>We propose a language-independent rule: a step may be invisible only when its
+producer authorizes invisibility; an unlicensed attempt to return "nothing" must
+instead become an explicit, nonvanishing no-result.  We call the conversion
+<em>ghost busting</em> and present its realization in Revolt (a descendant of Rebol).
+Building on the value-isotope model introduced in a companion paper&nbsp;[15], we
+separate two kinds of nothing: a <em>light void</em> (the antiform of blank, lifting
+to <code>~</code>) and a <em>heavy void</em> (an empty pack, lifting to
+<code>~()~</code>).  A light void vanishes only when produced by a function that
+declares itself vanishable; any other light void is converted to a heavy void that
+does not vanish.  Whether a step can vanish therefore depends on the code at that
+step, never on the data flowing through it.</p>
 
 <p>Combined with a rule that discarding a side-effect-free result is an error, an unintended vanishing
 becomes either harmless or loud.  Because vanishability is an ordinary, reflectable property of functions,
@@ -104,6 +108,8 @@ property, and has caused real security bugs (Section&nbsp;7).</p>
 <p>This paper builds on Revolt's isotope model&nbsp;[15] to describe how the language keeps the
 convenience of vanishing and removes the hazard.  Its contributions are:</p>
 <ul>
+<li><b>A general safety condition</b> (Sections&nbsp;1 and 4): invisibility is a property of a step's
+producer, not of the value that happens to flow through the step.</li>
 <li><b>Two kinds of nothing</b> (Section&nbsp;3): distinguishing a light void (<code>~</code>) that may
 vanish from a heavy void (<code>~()~</code>) that represents nothing without vanishing, both kept out
 of ordinary lists and variables by the isotope stratification&nbsp;[15].</li>
@@ -167,6 +173,19 @@ signal state: <em>elements</em> (plain, quoted, and <em>quasiform</em> values su
 be stored in lists.  The console displays antiforms between backslashes (for example,
 <code>\~null~\</code>).  LIFT moves any value one rung up its ladder into an element, and UNLIFT moves
 it back down; evaluation of a literal quasiform crosses back below zero.</p>
+
+<p>For a reader who does not need the isotope machinery, the essential mapping is this:</p>
+
+<table>
+<caption>Table 1. General result states and their Revolt forms</caption>
+<tr><th>Concept</th><th>Required behavior</th><th>Revolt realization</th></tr>
+<tr><td>ordinary result</td><td>becomes the step's result</td><td>an element or stable value</td></tr>
+<tr><td>licensed no-result</td><td>vanishes from a sequence when its producer permits it</td><td>light void (<code>~</code> when lifted)</td></tr>
+<tr><td>unlicensed or preserved no-result</td><td>is distinct from an ordinary result but cannot vanish</td><td>heavy void (<code>~()~</code> when lifted)</td></tr>
+</table>
+
+<p>Neither the producer-license rule nor the two-state protocol depends on quotation.
+Quotation supplies Revolt's convenient lossless transport for the states.</p>
 
 <p>Storage locations form three nested classes, <b>Element &sub; Stable &sub; Value</b>&nbsp;[15].
 Stable antiforms (such as <code>\~null~\</code> and splices) can pass through ordinary variables and
@@ -244,6 +263,8 @@ The distinction between them is the whole of ghost busting.</p>
 <p><b>Rule (ghost busting).</b> In a multi-step evaluation, a light void that results from a step
 vanishes only if it was returned by a function marked VANISHABLE.  A light void from any other source
 is converted to a heavy void.</p>
+<p><b>Locality invariant.</b> The decision to vanish can be made from the identity of the step's
+producer, before inspecting the result it happens to return.</p>
 </div>
 
 <p>COMMENT, ELIDE, ASSERT and IDENTITY are vanishable.  IF, EVAL, and every user function by default,
@@ -342,7 +363,10 @@ an item conditionally; REDUCE, which promises one value per expression, refuses 
 <h3><span class="secnum">4.4</span>Discarded results</h3>
 
 <p>Busting alone would turn some vanishing bugs into silent wrong values: a heavy void where the author
-expected an earlier result.  The second rule makes those loud.</p>
+expected an earlier result.  The second rule makes those residual cases loud.  It is
+deliberately separate from the representation of nothing: languages can adopt
+producer-licensed vanishing without adopting this stricter diagnostic if they
+prefer context-sensitive analysis or an explicit discard operator.</p>
 
 <div class="rule">
 <p><b>Rule (discarded results).</b> When a step produces a result (any value other than a light void),
@@ -366,7 +390,8 @@ raises an error if the busting would hide a side-effect-free result.</p>
 <h3><span class="secnum">4.5</span>Evaluation, operationally</h3>
 
 <p>The multi-step evaluator keeps one <em>primed</em> result <i>p</i> and a flag <i>d</i> recording
-whether <i>p</i> may be discarded.  Initially <i>p</i> is a light void and <i>d</i> is true.  For each
+whether <i>p</i> may be discarded without hiding a side-effect-free computation.  Initially
+<i>p</i> is a light void, which is not a contributing result, and <i>d</i> is true.  For each
 step, producing value <i>r</i> by calling or evaluating source <i>s</i>:</p>
 
 <ol class="algo">
@@ -612,6 +637,13 @@ ANY-VOID? when either will do.</p>
 and returns it, so arguably it should pass a void through unbusted.  Vanishability resembles
 infix-ness: a property of the function, visible to callers and to dialects, which must be designed
 case by case.</p>
+
+<p><b>What is portable.</b> Another language need not have isotopes, antiforms or a quotation ladder
+to use the safety model.  It needs a distinguishable request to vanish, a distinguishable
+nonvanishing no-result, and metadata that associates vanishing permission with a producer or
+syntactic form.  A dynamically typed interpreter can represent the first two as tagged internal
+results, while a typed language could encode them in control-flow or effect types.  Isotopes are
+Revolt's way of making those states ordinary, reflectable and cheaply transportable.</p>
 
 <p><b>Limits of this account.</b> The semantics are given operationally, from a single implementation;
 we have not proven properties such as the <code>e</code> / <code>(e)</code> equivalence formally.

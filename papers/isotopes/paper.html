@@ -9,6 +9,10 @@ caption { margin: 0.5em auto; font-size: 9.5pt; font-weight: bold; caption-side:
 td code, th code { white-space: nowrap; }
 .ladder th, .ladder td { text-align: center; }
 .ladder tr.below td { border-top: 1.5pt solid; background-color: #f3f3f3; }
+figure { margin: 0.7em auto 0.9em auto; text-align: center; page-break-inside: avoid; }
+figure svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+figcaption { margin-top: 0.35em; font-size: 9.2pt; font-weight: bold; }
+figcaption code { font-weight: normal; }
 </style>
 </head>
 <body>
@@ -37,7 +41,8 @@ restore absence, failure, multiple results and splicing intent without knowing w
 encountered.  No new datatypes are needed: each signal is a state of a type the language already had.
 We give a small model of the ladder and its laws, a ranking of storage locations that keeps signals
 from leaking into data, and an account of how a gap in LIFT's image gave errors-as-values a place to
-live.</p>
+live.  Like extending natural numbers to integers, adding a level below zero leaves everything above
+zero unchanged while closing LIFT and UNLIFT over every result a program can produce.</p>
 </section>
 
 <section>
@@ -102,9 +107,11 @@ Without unset! there would be a hole in the language, several fundamental semant
 collapsing, e.g. <code>reduce [1 print ""]</code> =&gt; <code>[1]</code> (reducing 2 expressions would
 return 1 expression).</blockquote>
 
-<p>We agree with the first sentence.  This paper is about the step after it.  Every expression's
-meaning should have <em>a</em> representation, but it does not follow that the result itself must be
-something that can be put in a list.  There are two principles here, not one:</p>
+<p>We agree with the first sentence, and UNSET! is a coherent way to honor it.  But the sentence does
+not require that answer.  Every expression's meaning should have <em>a</em> representation; it does not
+follow that the result itself must be something that can be put in a list.  The real question is
+whether accounting for every result requires the result to be storable, or only requires a way to
+preserve the distinction it carries.  There are two principles here, not one:</p>
 
 <div class="rule"><p><b>Representability.</b> Every value a function can return can be stored in a list.</p>
 <p><b>Liftability.</b> Every value a function can return has a representation that can be stored in a
@@ -157,8 +164,10 @@ if it can be stored in a list, it will eventually be stored by accident, and som
 splice what was meant to be kept whole.</p>
 
 <p>Revolt's answer is that SPREAD returns the <em>antiform</em> of <code>[a b]</code>: the same two
-items, in a state that carries the instruction to splice and that no list can hold.  The console
-shows an antiform between backslashes:</p>
+items, in a state that carries the instruction to splice and that no list can hold.  (By analogy with
+chemistry, the forms that share a base value but differ in quoting or signal state are its
+<em>isotopes</em>: the <em>antiform</em> is the active signal below zero, and the <em>quasiform</em>
+is the level-0 form that stands in for it.)  The console shows an antiform between backslashes:</p>
 
 <pre>&gt;&gt; spread [a b]
 == \~[a b]~\  ; antiform (splice!)</pre>
@@ -166,16 +175,102 @@ shows an antiform between backslashes:</p>
 <p>Now suppose a debugger wants to record that result as one item in a list.  It cannot store the
 antiform.  It stores the <em>quasiform</em> <code>~[a b]~</code> instead: an ordinary block written
 with tildes, which can sit in a list and which <em>evaluates</em> to the antiform.  The forms fit
-together as two <em>ladders</em>, one climbing from the plain block and one from its quasiform:</p>
+together as two <em>ladders</em>, one climbing from the plain block and one from its quasiform
+(Figure&nbsp;1):</p>
 
-<table class="ladder">
-<caption>Table 1. The two ladders of <code>[a b]</code></caption>
-<tr><th>Quote level</th><th>Plain ladder</th><th>Quasi ladder</th><th>Fits in a list?</th></tr>
-<tr><td>2</td><td><code>''[a b]</code></td><td><code>''~[a b]~</code></td><td>yes</td></tr>
-<tr><td>1</td><td><code>'[a b]</code></td><td><code>'~[a b]~</code></td><td>yes</td></tr>
-<tr><td>0</td><td><code>[a b]</code></td><td><code>~[a b]~</code></td><td>yes</td></tr>
-<tr class="below"><td>&minus;1</td><td>&ndash;</td><td>the splice of <code>a</code> and <code>b</code></td><td>no</td></tr>
-</table>
+<figure>
+<svg viewBox="0 0 600 265" width="560" height="247" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The lifting ladder for [a b], showing plain and quasi ladders, quote levels 2 down to -1, the level-0 boundary between elements and antiforms, and arrows for LIFT, UNLIFT, QUOTE, UNQUOTE, and QUASI.">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#222"/>
+    </marker>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#666"/>
+    </marker>
+  </defs>
+  <style>
+    .flbl { font-family: "Cambria", "Georgia", serif; font-size: 11.5px; fill: #000; }
+    .fhdr { font-family: "Cambria", "Georgia", serif; font-size: 11.5px; font-weight: bold; fill: #000; }
+    .fsub { font-family: "Cambria", "Georgia", serif; font-size: 10px; font-style: italic; fill: #444; }
+    .fcode { font-family: "Consolas", "DejaVu Sans Mono", monospace; font-size: 11.5px; fill: #000; }
+    .fop { font-family: "Consolas", "DejaVu Sans Mono", monospace; font-size: 9.5px; fill: #222; font-weight: bold; }
+    .fop-gray { font-family: "Consolas", "DejaVu Sans Mono", monospace; font-size: 9.5px; fill: #555; }
+  </style>
+
+  <!-- Below-zero shading -->
+  <rect x="20" y="182" width="560" height="58" fill="#f0f0f0"/>
+
+  <!-- Column headers -->
+  <text x="64" y="24" text-anchor="middle" class="fhdr">Level</text>
+  <text x="205" y="24" text-anchor="middle" class="fhdr">Plain ladder</text>
+  <text x="410" y="24" text-anchor="middle" class="fhdr">Quasi ladder</text>
+
+  <!-- Ellipsis above level 2 -->
+  <text x="205" y="42" text-anchor="middle" class="flbl">&#8942;</text>
+  <text x="410" y="42" text-anchor="middle" class="flbl">&#8942;</text>
+
+  <!-- Level 2 -->
+  <text x="64" y="69" text-anchor="middle" class="flbl">2</text>
+  <rect x="148" y="51" width="114" height="26" rx="3" fill="#fff" stroke="#444" stroke-width="1"/>
+  <text x="205" y="68" text-anchor="middle" class="fcode">''[a b]</text>
+  <rect x="348" y="51" width="124" height="26" rx="3" fill="#fff" stroke="#444" stroke-width="1"/>
+  <text x="410" y="68" text-anchor="middle" class="fcode">''~[a b]~</text>
+
+  <!-- Level 1 -->
+  <text x="64" y="117" text-anchor="middle" class="flbl">1</text>
+  <rect x="148" y="99" width="114" height="26" rx="3" fill="#fff" stroke="#444" stroke-width="1"/>
+  <text x="205" y="116" text-anchor="middle" class="fcode">'[a b]</text>
+  <rect x="348" y="99" width="124" height="26" rx="3" fill="#fff" stroke="#444" stroke-width="1"/>
+  <text x="410" y="116" text-anchor="middle" class="fcode">'~[a b]~</text>
+
+  <!-- Level 0 -->
+  <text x="64" y="164" text-anchor="middle" class="flbl">0</text>
+  <rect x="148" y="146" width="114" height="26" rx="3" fill="#fff" stroke="#000" stroke-width="1.4"/>
+  <text x="205" y="163" text-anchor="middle" class="fcode">[a b]</text>
+  <rect x="348" y="146" width="124" height="26" rx="3" fill="#fff" stroke="#000" stroke-width="1.4"/>
+  <text x="410" y="163" text-anchor="middle" class="fcode">~[a b]~</text>
+
+  <!-- Zero boundary line -->
+  <line x1="20" y1="182" x2="580" y2="182" stroke="#000" stroke-width="1.6"/>
+  <text x="26" y="176" text-anchor="start" class="fsub">fits in a list (Element)</text>
+  <text x="26" y="196" text-anchor="start" class="fsub">does not fit in a list (Antiform)</text>
+
+  <!-- Level -1 -->
+  <text x="64" y="216" text-anchor="middle" class="flbl">&minus;1</text>
+  <text x="205" y="216" text-anchor="middle" class="flbl">&ndash;</text>
+  <rect x="330" y="198" width="160" height="28" rx="3" fill="#e2e2e2" stroke="#000" stroke-width="1.4" stroke-dasharray="4 2"/>
+  <text x="410" y="216" text-anchor="middle" class="flbl">splice of <tspan class="fcode">a</tspan> and <tspan class="fcode">b</tspan></text>
+
+  <!-- Plain ladder arrows: QUOTE / UNQUOTE (= LIFT / UNLIFT for n >= 0) -->
+  <line x1="133" y1="158" x2="133" y2="66" stroke="#666" stroke-width="1" marker-end="url(#arr-gray)" marker-start="url(#arr-gray)"/>
+  <text x="127" y="106" text-anchor="end" class="fop-gray">QUOTE</text>
+  <text x="127" y="118" text-anchor="end" class="fop-gray">UNQUOTE</text>
+  <text x="127" y="131" text-anchor="end" class="fsub">(n &ge; 0)</text>
+
+  <!-- Plain vertical connectors between boxes -->
+  <line x1="205" y1="99" x2="205" y2="79" stroke="#222" stroke-width="1.1" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <line x1="205" y1="146" x2="205" y2="127" stroke="#222" stroke-width="1.1" marker-end="url(#arr)" marker-start="url(#arr)"/>
+
+  <!-- Quasi vertical connectors between boxes -->
+  <line x1="410" y1="99" x2="410" y2="79" stroke="#222" stroke-width="1.1" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <line x1="410" y1="146" x2="410" y2="127" stroke="#222" stroke-width="1.1" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <line x1="410" y1="198" x2="410" y2="174" stroke="#222" stroke-width="1.3" marker-end="url(#arr)" marker-start="url(#arr)"/>
+
+  <!-- Quasi ladder span: LIFT / UNLIFT (all levels) -->
+  <line x1="498" y1="212" x2="498" y2="66" stroke="#222" stroke-width="1.3" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <text x="505" y="130" text-anchor="start" class="fop">LIFT</text>
+  <text x="505" y="142" text-anchor="start" class="fop">UNLIFT</text>
+  <text x="505" y="155" text-anchor="start" class="fsub">(all levels)</text>
+
+  <!-- QUASI horizontal arrow at level 0 -->
+  <line x1="264" y1="159" x2="345" y2="159" stroke="#222" stroke-width="1.2" marker-end="url(#arr)"/>
+  <text x="305" y="153" text-anchor="middle" class="fop">QUASI</text>
+
+  <!-- Bottom note -->
+  <text x="300" y="256" text-anchor="middle" class="fsub">Evaluating a quoted element or quasiform steps one rung down; only the step 0 &rarr; &minus;1 crosses below zero.</text>
+</svg>
+<figcaption>Figure 1. The lifting ladder of <code>[a b]</code>.</figcaption>
+</figure>
 
 <p>Read down the quasi ladder.  Evaluating <code>'~[a b]~</code> removes one quote and gives
 <code>~[a b]~</code>.  Evaluating that gives the very splice SPREAD returned.  The quasiform has no
@@ -205,7 +300,7 @@ Then no recorded ordinary result is ever a bare quasiform, and the bare quasifor
 was a splice":</p>
 
 <table>
-<caption>Table 2. Three results a debugger must keep apart</caption>
+<caption>Table 1. Three results a debugger must keep apart</caption>
 <tr><th>Result received</th><th>Recorded by LIFT</th><th>Replayed with UNLIFT into APPEND</th></tr>
 <tr><td>the block <code>[a b]</code></td><td><code>'[a b]</code></td><td><code>[x [a b]]</code></td></tr>
 <tr><td>the splice of <code>a</code> and <code>b</code></td><td><code>~[a b]~</code></td><td><code>[x a b]</code></td></tr>
@@ -231,9 +326,10 @@ computation return when it has nothing to return?  Splicing came later, as an in
 needed no change to the ladder.  We take this as the best evidence that the ladder is general rather
 than fitted to a case.</p>
 
-<p>Revolt's "nothing found" is <code>null</code>, the antiform of the word <code>null</code>.  Since it
-cannot be stored in a list, a lookup that returns it is never ambiguous, and the debugger does not
-need to know that null is special:</p>
+<p>Revolt's "nothing found" is <code>null</code>, the antiform of the word <code>null</code>.  In the
+examples below, <code>pick</code> fails when an index is out of bounds and <code>try</code> converts
+a failure into <code>null</code>.  Since <code>null</code> cannot be stored in a list, a lookup that
+returns it is never ambiguous, and the debugger does not need to know that null is special:</p>
 
 <pre>&gt;&gt; lift try pick [p q] 3     ; nothing at position 3
 == ~null~
@@ -281,9 +377,10 @@ for <var>b</var>&nbsp;&isin;&nbsp;<var>I</var>, and nowhere else.</li>
 groups and so on are evaluated in the usual way.)</li>
 </ul>
 
-<p>The implementation limits quoting to 64 levels, since the position is kept in one byte
-(Section&nbsp;8).  The model ignores the limit.  Each of the following laws is immediate from the
-definitions, and each is something the rest of the system relies on.</p>
+<p>The implementation limits quoting to 64 levels, since the position is packed into one byte
+alongside the quasi and antiform states (Section&nbsp;8).  The model ignores the limit.  Each of the
+following laws is immediate from the definitions, and each is something the rest of the system relies
+on.</p>
 
 <p><b>L1 (exactness).</b> LIFT is total and injective, and UNLIFT(LIFT&nbsp;<var>v</var>)&nbsp;=&nbsp;<var>v</var>
 for every <var>v</var>.  Nothing is lost by lifting, whatever <var>v</var> is.</p>
@@ -322,7 +419,7 @@ Some signals are harmless to hold in a variable; others should be dealt with whe
 ranks values into three nested classes by where they may be stored&nbsp;[4]:</p>
 
 <table class="classes">
-<caption>Table 3. Three classes of value</caption>
+<caption>Table 2. Three classes of value</caption>
 <tr><th>Class</th><th>May be held by</th><th>Antiforms in the class</th></tr>
 <tr><td>Element</td><td>lists, variables, arguments</td><td>none</td></tr>
 <tr><td>Stable</td><td>variables and arguments, not lists</td><td>null and okay (antiform words), splices (antiform blocks), functions (antiform frames), types</td></tr>
@@ -346,7 +443,9 @@ variable without special cases for multiple results, voids or unhandled errors.<
 </div>
 
 <p>A signal that reaches a list without being dealt with is not stored silently.  The program stops,
-and has to say what it meant:</p>
+and has to say what it meant.  (The antiform words <code>okay</code> and <code>null</code> serve as
+Revolt's two logic values, which is why the message reports <code>null</code> as
+<code>~{logic!}~</code>):</p>
 
 <pre>&gt;&gt; append [flag:] null
 ** PANIC: append got ~{logic!}~ for value argument, expected [&lt;opt&gt; element? splice!]
@@ -381,10 +480,44 @@ all uses a <code>^</code> variable.</p>
 <p>Now L6 matters.  Every item of a well-formed pack is a lifted value, so no item is a plain,
 unquoted element.  That state is free, and Revolt uses it for errors: a <em>failure</em> is a pack whose
 single item is a plain, unlifted error object.  It cannot be confused with a pack holding an error as one
-of its results, because that error would be lifted, and so quoted.  Because a failure is an unstable
-antiform, an ordinary assignment cannot store it; storing it means raising it.  The result is an error
-returned by value, through the normal return path, that cannot be silently ignored.  It needed no new
-type and no new rule, only a gap in the encoding and a meaning for the gap.</p>
+of its results, because that error would be lifted, and so quoted (Figure&nbsp;2).  Because a failure is
+an unstable antiform, an ordinary assignment cannot store it; storing it means raising it.  The result
+is an error returned by value, through the normal return path, that cannot be silently ignored.  It
+needed no new type and no new rule, only a gap in the encoding and a meaning for the gap.</p>
+
+<figure>
+<svg viewBox="0 0 600 132" width="560" height="123" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of three lifted packs showing how law L6 separates a failure from a pack containing an error object.">
+  <style>
+    .gbox { fill: #fff; stroke: #444; stroke-width: 1; }
+    .ggap { fill: #efefef; stroke: #000; stroke-width: 1.4; stroke-dasharray: 4 2; }
+    .ghdr { font-family: "Cambria", "Georgia", serif; font-size: 10.5px; font-weight: bold; fill: #000; }
+    .gcode { font-family: "Consolas", "DejaVu Sans Mono", monospace; font-size: 10.5px; fill: #000; }
+    .gsub { font-family: "Cambria", "Georgia", serif; font-size: 9.8px; font-style: italic; fill: #444; }
+    .gmark { font-family: "Cambria", "Georgia", serif; font-size: 9.5px; fill: #000; font-weight: bold; }
+  </style>
+
+  <!-- Box 1: Normal pack -->
+  <rect x="14" y="18" width="176" height="84" rx="4" class="gbox"/>
+  <text x="102" y="38" text-anchor="middle" class="ghdr">Pack of two results</text>
+  <text x="102" y="61" text-anchor="middle" class="gcode">~('1 ~null~)~</text>
+  <text x="102" y="83" text-anchor="middle" class="gsub">every item &isin; LIFT(V)</text>
+
+  <!-- Box 2: Pack holding an error -->
+  <rect x="212" y="18" width="176" height="84" rx="4" class="gbox"/>
+  <text x="300" y="38" text-anchor="middle" class="ghdr">Pack holding an error</text>
+  <text x="300" y="61" text-anchor="middle" class="gcode">~('&amp;[object! ...])~</text>
+  <text x="300" y="83" text-anchor="middle" class="gsub">quoted &rArr; item &isin; LIFT(V)</text>
+
+  <!-- Box 3: Failure (in the L6 gap) -->
+  <rect x="410" y="18" width="176" height="84" rx="4" class="ggap"/>
+  <text x="498" y="38" text-anchor="middle" class="ghdr">Failure (error signal)</text>
+  <text x="498" y="61" text-anchor="middle" class="gcode">~(&amp;[object! ...])~</text>
+  <text x="498" y="83" text-anchor="middle" class="gmark">unquoted &rArr; in the L6 gap</text>
+
+  <text x="300" y="122" text-anchor="middle" class="gsub">Lifting a pack adds no quote inside; the single quote mark on the error object separates data from signal.</text>
+</svg>
+<figcaption>Figure 2. How the L6 gap separates a failure from a pack holding an error object.</figcaption>
+</figure>
 
 <p>The general lesson is that an injective but non-surjective encoding leaves room.  A new signal that
 needs to live inside a container of lifted values can be given a state that no lifted value can
@@ -402,10 +535,10 @@ type's operations.</p>
 word holding one runs the function when evaluated.  Since only plain or quasi frames can be in a
 block, code that picks values out of blocks never runs a function by accident.</p>
 
-<p><b>Void (antiform blank) and trash (antiform tag).</b> Void is "no value at all": it can vanish from a
-sequence of expressions, and is the subject of a companion paper&nbsp;[9].  Trash is a value that is
-unusable on purpose and carries a note saying why; PRINT returns one.  This answers the example in the
-quotation of Section&nbsp;1.2:</p>
+<p><b>Void (antiform blank) and trash (antiform tag).</b> Void is "no value at all": its quasiform is
+written as a single tilde <code>~</code>, it can vanish from a sequence of expressions, and it is the
+subject of a companion paper&nbsp;[9].  Trash is a value that is unusable on purpose and carries a note
+saying why; PRINT returns one.  This answers the example in the quotation of Section&nbsp;1.2:</p>
 
 <pre>&gt;&gt; reduce [1 print ""]
 ** PANIC: Cannot decay TRASH! to a stable value
@@ -413,31 +546,39 @@ quotation of Section&nbsp;1.2:</p>
 &gt;&gt; reduce [1 lift print ""]
 == [1 ~&lt;print&gt;~]</pre>
 
-<p>Reducing two expressions does not silently give one.  If the program wants a record of what PRINT
-returned, LIFT provides it, and two expressions give two items.  No "unset" value had to be storable
-to keep the semantics whole.</p>
+<p>PRINT did not fail; it returned trash, as it always does.  The error is REDUCE's: it promises one
+slot per expression, and refuses a result that cannot occupy a slot rather than inventing one or
+silently dropping it.  If the program wants a record of what PRINT returned, LIFT provides it, and two
+expressions give two items.  A collector with a different contract, such as one that splices, states
+that contract instead.  No "unset" value had to be storable to keep the semantics whole.</p>
 
 <p><b>Types (antiform fence and object).</b> A type is an antiform, so it can be passed and returned but
 never confused with a fence or object that is merely data.</p>
 
 <h3><span class="secnum">7.1</span>Passing the round-trip test</h3>
 
-<p>Here is <code>record</code> from Section&nbsp;1.1, run on six computations: an ordinary result, a
-null, a splice, multiple results, a failure, and a computation that produces nothing at all.</p>
+<p>Here are <code>record</code> and <code>replay</code> from Section&nbsp;1.1, run on six
+computations: an ordinary result, a null, a splice, multiple results, a failure, and a computation
+that produces nothing at all.  Because LIFT takes a <code>^</code> ("meta") parameter, it receives
+packs, failures, and voids intact without decaying, raising, or vanishing them:</p>
 
-<pre>results: collect [
-    for-each code [[1 + 2] [null] [spread [a b]] [pack [1 2]] [fail "x"] [comment "x"]] [
-        keep lift eval code
+<pre>record: lambda [codes [block!]] [
+    collect [
+        for-each code codes [keep lift eval code]
     ]
-]</pre>
+]
+replay: unlift/
 
-<p>The record is ordinary data.  Its six entries are <code>'3</code>, <code>~null~</code>,
-<code>~[a b]~</code>, <code>~('1&nbsp;'2)~</code>, the lifted failure, and <code>~</code> (the lifted
-void).  The code names none of the signals.  The one word LIFT covers them all, and would cover a
-signal added tomorrow.  <code>replay</code> is UNLIFT, and unlifting the third entry gives back a
-splice that behaves as one:</p>
+r: record [[1 + 2] [null] [spread [a b]] [pack [1 2]] [fail "x"] [comment "x"]]</pre>
 
-<pre>&gt;&gt; append [x] unlift results.3
+<p>The record <code>r</code> is ordinary data.  Its six entries are <code>'3</code>,
+<code>~null~</code>, <code>~[a b]~</code>, <code>~('1&nbsp;'2)~</code>, the lifted failure
+<code>~(&amp;[object!&nbsp;[type:&nbsp;~null~ id:&nbsp;~null~ message:&nbsp;"x"&nbsp;...]])~</code>, and
+<code>~</code> (the lifted void).  The code names none of the signals.  The one word LIFT covers them
+all, and would cover a signal added tomorrow.  Unlifting the third entry (using 1-based dot indexing)
+gives back a splice that behaves as one:</p>
+
+<pre>&gt;&gt; append [x] replay r.3
 == [x a b]</pre>
 </section>
 
@@ -467,7 +608,7 @@ Each has precedents.  We know of no system with all three, though the survey bel
 exhaustive.</p>
 
 <table class="classes">
-<caption>Table 4. Ways of carrying signals</caption>
+<caption>Table 3. Ways of carrying signals</caption>
 <tr><th>Mechanism</th><th>Passes through generic code</th><th>Kept out of data</th><th>Nests exactly</th><th>One mechanism for all signals</th></tr>
 <tr><td>Sentinels (<code>None</code>, <code>null</code>)</td><td>yes</td><td>no</td><td>no</td><td>yes</td></tr>
 <tr><td>Exceptions</td><td>no</td><td>yes</td><td>&ndash;</td><td>no</td></tr>

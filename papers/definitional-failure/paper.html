@@ -127,9 +127,13 @@ The sequence is about to move to another step with the failure still
 unhandled. The evaluator stops before it runs RETURN. The outer TRY
 never receives a failure to transform&nbsp;[2].</p>
 
-<p>The distinction imposes a real cost. Introducing a temporary variable
-can change an interface. If the intent is to forward a failed division
-immediately, the author can say so with TRAP.</p>
+<p>This is deliberate, though it has a cost. Returning the result of a
+call directly is how a function says that the call's failures are its own:
+RATIO's contract includes the division's. A temporary variable without a
+handler says the opposite. The failure is a problem inside VIA-LOCAL, not
+an answer it offers. The cost is that a refactoring which introduces a
+temporary variable can change the interface. If the intent is still to
+forward a failed division, the author says so with TRAP.</p>
 
 <pre>checked-ratio: func [a b] [
     let result: trap a / b
@@ -146,7 +150,49 @@ test can check its identifier.</p>
 </section>
 
 <section>
-<h2><span class="secnum">3</span>What exactly did TRY handle?</h2>
+<h2><span class="secnum">3</span>The settings reader, written out</h2>
+
+<p>Return to the settings reader of Section&nbsp;1. A list stands in for
+the file system, so the example runs anywhere. OPEN-FILE returns a failure
+when a name is missing, and FAIL constructs it.</p>
+
+<pre>files: [%schema.txt "color [word!]"  %settings.txt "color: red"]
+
+open-file: func [name] [
+    if not find files name [return fail ["cannot open" name]]
+    return select files name
+]
+
+read-settings: func [] [
+    let schema: open-file %schema.txt  ; prerequisite
+    let text: trap open-file %settings.txt  ; part of the contract
+    return text
+]</pre>
+
+<p>The two opens differ by one word. TRAP forwards a missing settings file
+to the caller of READ-SETTINGS. The schema is read with an ordinary
+assignment, so a failure there is not something READ-SETTINGS offers to
+anyone. The caller writes the handler from Section&nbsp;1.</p>
+
+<pre>settings: (try read-settings) else [&lt;defaults&gt;]</pre>
+
+<p>With both files present, <code>settings</code> is
+<code>"color: red"</code>. Remove the settings file and it is
+<code>&lt;defaults&gt;</code>. Remove the schema instead, and the same
+line stops.</p>
+
+<pre>** PANIC: cannot open schema.txt</pre>
+
+<p>The caller's TRY never saw the schema's failure, so it could not mistake
+it for a missing settings file. No exception class tells the two opens apart.
+The difference is where each failure was delivered. The author of
+READ-SETTINGS decided which failures belong to the operation, and decided it
+inside READ-SETTINGS, where that knowledge is.</p>
+
+</section>
+
+<section>
+<h2><span class="secnum">4</span>What exactly did TRY handle?</h2>
 
 <p>The previous example offers an early exit. What if the function has
 work to do before deciding what to return? In Revolt the prefix
@@ -231,7 +277,7 @@ obtaining permission to store a failure does not choose that consumer.</p>
 </section>
 
 <section>
-<h2><span class="secnum">4</span>A second delivery</h2>
+<h2><span class="secnum">5</span>A second delivery</h2>
 
 <p>The following function reports whether it saw a failure before returning
 the original result. Its caller may decide independently what to do.
@@ -254,7 +300,7 @@ explains why moving the handler inside the assignment would break the
 observer. A genuine NULL and a substituted NULL would have become
 indistinguishable by the time the observer asked.</p>
 
-<h3>Recording a failure as ordinary data</h3>
+<h3><span class="secnum">5.1</span>Recording a failure as ordinary data</h3>
 
 <p>An error object describes a problem. A failure asks for attention.
 In the implementation examined here, an ordinary pack of multiple
@@ -277,7 +323,7 @@ conversion. It kept the failure in a variable throughout.</p>
 </section>
 
 <section>
-<h2><span class="secnum">5</span>Limits and comparisons</h2>
+<h2><span class="secnum">6</span>Limits and comparisons</h2>
 
 <p>Python's handlers can intercept matching exceptions arising in indirectly
 called functions&nbsp;[5]. Exception classes, small protected regions
@@ -293,6 +339,21 @@ successful value without a success wrapper, then apply the delivery
 check when a failure actually arrives. An unexecuted path gets no such
 check.</p>
 
+<p>Swift marks every call that can throw with <code>try</code>, and Zig's
+<code>try</code> forwards the error from an error union, which the compiler
+will not let a caller silently discard&nbsp;[7, 8]. Both make propagation
+visible at the call site, as TRAP does. Go returns errors as ordinary values,
+which a caller can ignore&nbsp;[9]. Common Lisp's handlers can run before the
+stack unwinds, but like Python's they cover the whole dynamic extent of a
+call&nbsp;[10].</p>
+
+<p>The closest precedent is the error model of Midori, described by
+Duffy&nbsp;[11]. It separates <em>abandonment</em>, for bugs that should not
+be recovered from, from recoverable errors that are part of a function's
+declared contract. Revolt's panic and failure make the same split. The
+difference is that Revolt draws the line dynamically, at the point where a
+failure is delivered, rather than in a static signature.</p>
+
 <p>There is no guarantee that the programmer made a wise recovery decision.
 TRY can intentionally suppress a returned failure. A wrapper can forward
 a mistake by returning it. A program can lose the difference between
@@ -304,7 +365,7 @@ intercept panics outside ordinary failure handling&nbsp;[2].</p>
 </section>
 
 <section>
-<h2><span class="secnum">6</span>Conclusion</h2>
+<h2><span class="secnum">7</span>Conclusion</h2>
 
 <p>In the settings reader, the author can forward the failure of the
 optional open while treating a missing implementation resource as a
@@ -325,6 +386,11 @@ the settings.</p>
 <li>Revolt documentation. <a href="https://revolt.metaeducation.com/docs/datatypes/metaform/">Meta parameters and variables</a>.</li>
 <li>Python tutorial. <a href="https://docs.python.org/3/tutorial/errors.html#handling-exceptions">Handling exceptions</a>.</li>
 <li>Rust standard library. <a href="https://doc.rust-lang.org/std/result/">Result, propagation and unused results</a>.</li>
+<li>The Swift Programming Language. <a href="https://docs.swift.org/swift-book/documentation/the-swift-programming-language/errorhandling/">Error handling</a>.</li>
+<li>Zig language reference. <a href="https://ziglang.org/documentation/master/#Errors">Errors</a>.</li>
+<li>A. Gerrand. <a href="https://go.dev/blog/error-handling-and-go">Error handling and Go</a>. The Go Blog, 2011.</li>
+<li>Common Lisp HyperSpec. <a href="http://www.lispworks.com/documentation/HyperSpec/Body/m_handle.htm">HANDLER-BIND</a>.</li>
+<li>J. Duffy. <a href="https://joeduffyblog.com/2016/02/07/the-error-model/">The error model</a>. 2016.</li>
 </ol>
 </section>
 

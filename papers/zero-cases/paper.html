@@ -151,11 +151,15 @@ list. Keep both consumers fixed.</p>
 <div class="rule"><p><b>Selection and cardinality are independent.</b> A contribution can
 end the search for an answer and leave the receiving list unchanged.</p></div>
 
-<p>There is a small lower-bound argument here. The first three rows give
-three different lists in the same context. Any encoding that identifies
-two of the candidates before that context sees them must lose an answer
-or provide another input that restores the distinction. This says
-nothing about how many machine tags or reserved words a language needs.</p>
+<div class="rule"><p><b>Lower bound.</b> The first three rows put three
+different lists in the same context. An encoding that merges any two of
+those candidates before the context sees them must lose an answer, or
+supply another input to restore the distinction.</p></div>
+
+<p>This is the answer to "why so many kinds of nothing?" The count comes
+from consumers that must give different answers, not from a taste for
+names. It says nothing about how many machine tags or reserved words a
+language needs.</p>
 
 <p>NONE also works as a final default. When two lookups decline, the program
 below supplies an affirmative answer to APPEND. The program has chosen
@@ -167,7 +171,7 @@ a policy for the absence of configuration.</p>
 &gt;&gt; lift any [none panic "unexpected fallback"]
 == ~[]~</pre>
 
-<h3>A consumer may refuse the zero case</h3>
+<h3><span class="secnum">2.1</span>A consumer may refuse the zero case</h3>
 
 <p>REDUCE promises a result position for each expression. It accepts a
 singleton splice, but the same rule rejects an empty splice. A language
@@ -210,7 +214,7 @@ zero values. There is no first value to extract. This is exactly the
 wrong behavior for NONE, which must be able to survive selection as a
 single successful contribution.</p>
 
-<h3>Did the branch run?</h3>
+<h3><span class="secnum">3.1</span>Did the branch run?</h3>
 
 <p>Consider implementing ELSE as an independent function. By the time
 it receives its left argument, the preceding conditional has finished.
@@ -266,7 +270,7 @@ a right identity once there are two distinguishable successes.</p>
 <div class="rule"><p><b>Identity for which observation?</b> An identity for the truth of a
 result need not preserve the result that supplied that truth.</p></div>
 
-<h3>Abstention as a light void</h3>
+<h3><span class="secnum">4.1</span>Abstention as a light void</h3>
 
 <p>In Revolt, ALL stops at the first false result (NULL) and otherwise
 returns its last contribution. ANY stops at the first true result and
@@ -305,7 +309,7 @@ outer one:</p>
 &gt;&gt; lift all [304 okay]
 == ~okay~</pre>
 
-<h3>A partition law</h3>
+<h3><span class="secnum">4.2</span>A partition law</h3>
 
 <p>Write <i>E</i> for permitted abstention, <i>F</i> for the single
 negative answer NULL, and <i>S(x)</i> for a successful answer carrying
@@ -349,10 +353,11 @@ Table&nbsp;2.</p>
 second result survives, not just truthiness. Enumerating all sequences
 of length 0&ndash;3 over six expressions (<code>null</code>, <code>okay</code>,
 <code>&lt;a&gt;</code>, <code>none</code>, <code>pack [1 2]</code>, and
-<code>ghost</code>) across every cut yielded 1,970 comparisons, all in
+<code>ghost</code>, a vanishable word that produces a light void)
+across every cut yielded 1,970 comparisons, all in
 agreement.</p>
 
-<h3>Mixing ALL and ANY</h3>
+<h3><span class="secnum">4.3</span>Mixing ALL and ANY</h3>
 
 <p>A plausible cheaper design returns NULL from an empty ANY&nbsp;[6].
 That fails the moment a disjunction sits inside a conjunction. An empty
@@ -379,7 +384,7 @@ reports negative. With NONE, it reports success and displaces the
 previous answer. The splice that adds nothing to a list has just
 replaced a previous result in a sequence.</p>
 
-<h3>When a decision is required</h3>
+<h3><span class="secnum">4.4</span>When a decision is required</h3>
 
 <p>When a conditional demands a Boolean decision from an empty computation
 in which nobody voted, Revolt refuses to guess. Callers wanting
@@ -433,7 +438,7 @@ must supersede yesterday's answer.</p>
 (<code>~(~null~)~</code>) and heavy void (<code>~()~</code>) protect
 ordinary completed answers from colliding with those two loop signals.</p>
 
-<h3>Building FOR-BOTH</h3>
+<h3><span class="secnum">5.1</span>Building FOR-BOTH</h3>
 
 <p>Using ALL from Section&nbsp;4, two loops compose directly in ordinary
 user code&nbsp;[7]. LIFT* records completed answers as truthy data while
@@ -490,7 +495,7 @@ assert [12 = find-large [1 12] [20]]
 assert [20 = find-large [1 2] [20]]
 assert [null = find-large [1 2] []]</pre>
 
-<h3>Moving the cut</h3>
+<h3><span class="secnum">5.2</span>Moving the cut</h3>
 
 <p>Comparing a single traversal of <code>[1 2 3]</code> against
 FOR-BOTH at all four cuts across ordinary results, <code>null</code>,

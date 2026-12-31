@@ -292,6 +292,10 @@ When a step needs permission to vanish, the evaluator applies one rule.</p>
 <div class="rule"><p><b>Ghost busting.</b> If a step delivers a light void without
 permission to vanish, replace it with a heavy void.  Leave every other result alone.</p></div>
 
+<p>Informally, a light void is a <em>ghost</em>: it passes through a sequence
+without leaving a result behind.  A ghost without permission would let an earlier
+answer pose as the result of a later step.  Busting it makes the absence explicit.</p>
+
 <p>A new function has no permission to vanish by default.  Neither a variable
 read nor a literal grants it.  Parentheses pass the decision inward
 (Section&nbsp;4.6).</p>
@@ -310,7 +314,9 @@ check as the one from the literal <code>~</code>.</p>
 <h3><span class="secnum">4.2</span>Opting in</h3>
 
 <p>Written alone, <code>^</code> is IDENTITY, a vanishable function that
-returns its argument.  It lets light void vanish and passes heavy void through.
+returns its argument.  (Attached to a name, as in <code>^r</code> above or the
+<code>^parser</code> parameter in Section&nbsp;5, it instead marks a meta
+variable.)  It lets light void vanish and passes heavy void through.
 GHOSTLY lets either vanish.</p>
 
 <pre>&gt;&gt; mode: &lt;reading&gt;, ^ eval [comment "TODO"]
@@ -391,7 +397,8 @@ gives an independent reason to compute it if the answer will be replaced.</p>
 ** PANIC: Pure evaluation product discarded: 3</pre>
 
 <p>In the first two examples, ghost busting turns IF's light void into a heavy
-void.  The assignment permits that heavy void to replace the 3.  The bare sum
+void.  In the first, <code>x</code> is still set to 3; the heavy void replaces only
+the sequence's answer, which the assignment permits.  The bare sum
 leaves a <em>protected answer</em>.  Any attempt to displace it triggers a
 diagnostic&nbsp;[6].</p>
 
@@ -526,10 +533,11 @@ no earlier answer to expose until its first contribution turns protection on.</p
 &gt;&gt; lift (if null [10])
 == ~</pre>
 
-<p>While preparing this paper we found that groups <em>always</em> started
-with busting off.  That works for the argument to LIFT above.  After an
-assignment, however, adding parentheses used to expose the 3.  Here is the
-corrected behavior.</p>
+<p>The rule of Section&nbsp;4.5 predicts that adding parentheses must not change
+which answer a sequence delivers.  Checking the implementation against that
+prediction found a discrepancy: groups <em>always</em> started with busting off.
+That works for the argument to LIFT above, but after an assignment, adding
+parentheses exposed the 3.  The implementation now follows the model.</p>
 
 <pre>&gt;&gt; x: 1 + 2 if null [10]
 == \~()~\  ; antiform (pack!)
@@ -746,9 +754,10 @@ If the condition vanishes, the next expression takes its place.</p>
 &gt;&gt; case [^ if null [&lt;a&gt;] &lt;a&gt; [&lt;taken&gt;]]
 == &lt;taken&gt;</pre>
 
-<p>A bug found while preparing this paper let the first call take the branch.
-CASE silently skipped the untaken IF and tested the next tag, <code>&lt;a&gt;</code>,
-which counts as true.  CASE now enables ghost busting from the first step&nbsp;[7]
+<p>The model says this position needs busting from the first step, before
+any answer exists.  The implementation did not follow the model here either: the
+first call used to take the branch.  CASE silently skipped the untaken IF and
+tested the next tag, <code>&lt;a&gt;</code>, which counts as true.  CASE now enables ghost busting from the first step&nbsp;[7]
 and rejects the heavy void as a condition.  In the second call, <code>^</code>
 explicitly permits the step to vanish.</p>
 </section>

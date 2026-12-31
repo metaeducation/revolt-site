@@ -14,10 +14,23 @@ with the rest of the design.  The documentation pages say *what* Revolt
 does; these say *why* it should work that way, for readers who know
 other languages.
 
+## Foundational paper
+
 | Paper | What it covers |
 |---|---|
-| [Quotation Below Zero: Isotopes and the Lifting Ladder](/assets/papers/isotopes.pdf) (PDF, draft) | The foundation the rest of Revolt rests on.  Programs that handle other programs need to hold whatever a computation produced, including signals such as "nothing found", "this failed" and "splice these".  The paper extends quotation one level below zero: signals are *antiforms* of existing types, which can't be stored in lists, and LIFT, the generalization of QUOTE, turns any of them into ordinary data and back.  Covers the lifting ladder and its laws, the three storage classes, how a gap in LIFT's image makes room for errors as values, and comparisons with Option types, sentinels, NSNull and multiple values. |
-| [Ghost Busting: Safe Vanishing Through Value Isotopes](/assets/papers/ghost-busting.pdf) (PDF, draft) | How expressions such as comments, assertions and logging can leave no trace in a sequence without the "nothing" value vanishing by accident, as Perl's empty list does.  Covers isotopes, light and heavy voids, why the right to vanish belongs to the function rather than the value, the discarded-result rule, and how the usermode PARSE gets the same behavior for its own rules. |
+| [Quotation Below Zero: Isotopes and the Lifting Ladder](/assets/papers/isotopes.pdf) (PDF, draft) | **Start here.**  The model the rest of Revolt rests on.  Programs that handle other programs need to hold whatever a computation produced, including signals such as "nothing found", "this failed" and "splice these".  The paper extends quotation one level below zero: signals are *antiforms* of existing types, which can't be stored in lists, and LIFT, the generalization of QUOTE, turns any of them into ordinary data and back.  Covers the infinite-distinction lemma, the lifting ladder and its laws, the three storage classes, how a gap in LIFT's image makes room for errors as values, and comparisons with Option types, sentinels, Raku, Wolfram, Template Haskell and multiple values. |
+
+## Companion papers
+
+Each of these builds on *Quotation Below Zero* to address a specific
+language-design problem made tractable by the isotope model.
+
+| Paper | What it covers |
+|---|---|
+| [Ghost Busting: Safe Vanishing Through Value Isotopes](/assets/papers/ghost-busting.pdf) (PDF, draft) | How expressions such as comments, assertions and logging can leave no trace in a sequence without an earlier value silently resurfacing when a step returns nothing.  Covers light and heavy voids, why permission to vanish belongs to the step producer rather than the value, the discarded-result rule, comparisons with ECMAScript `UpdateEmpty` and Perl/Lua, and how usermode PARSE applies the same discipline. |
+| [Whose Error Is It? Definitional Failure in a Dynamic Language](/assets/papers/definitional-failure.pdf) (PDF, draft) | Separates failures declared as part of a function's contract from unrelated errors escaping its implementation.  Shows how moving `TRY` across a meta assignment separates *preservation*, *acknowledgment*, and *propagation* without a mutable "handled" flag, while keeping a local check against silently ignoring delivered failures. |
+| [Where Does This Word Belong? Binding in Composable Code](/assets/papers/binding.pdf) (PDF, draft) | Examines runtime binding when code is assembled from multiple authors, using `subtract x x` to track independent locations for identically spelled words and definitional `return` to preserve control destinations.  Includes what `LIFT` preserves and loses across evaluation, with comparisons to Racket syntax objects and R's `rlang` quosures. |
+| [Much Ado About Nothing: The Zero Cases of Composable Values](/assets/papers/zero-cases.pdf) (PDF, draft) | Derives the zero-cardinality states of composable values—empty splice (`none`), empty pack (heavy void), singleton pack of null (heavy null), and light void—by holding consumers fixed.  Covers a partition law for value-returning `all` and `any`, composing two sequential loops into one (`for-both`), and where cardinality stops explaining absence. |
 
 Every example in a paper was run against the interpreter when the paper
 was last revised.  Where a paper and the documentation disagree, the

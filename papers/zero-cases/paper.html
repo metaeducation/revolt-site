@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Much Ado About Nothing: The Zero Cases of Composable Values</title>
+<link rel="stylesheet" href="../paper.css">
+<style>
+caption { margin: 0.5em auto; font-size: 9.5pt; font-weight: bold; caption-side: top; }
+td code, th code { white-space: nowrap; }
+a { color: inherit; text-decoration-thickness: 0.5pt; text-underline-offset: 0.12em; }
+.rule, blockquote, tr { break-inside: avoid; }
+table { max-width: 100%; }
+@page {
+    margin: 0.77in 1in;
+    @bottom-center { content: counter(page); font: 9pt Cambria, Georgia, serif; }
+}
+@media print {
+    html { line-height: 1.33; }
+    .references { break-before: page; }
+    pre { line-height: 1.22; }
+    p { widows: 2; orphans: 2; }
+    .references li { break-inside: avoid; }
+}
+@media screen {
+    body { margin: 2em auto; padding: 0 1em; max-width: 46em; }
+    @media (max-width: 600px) {
+        .abstract, .rule, blockquote { margin-inline: 0; }
+        p { text-align: left; }
+        table { display: block; overflow-x: auto; }
+        pre, .rule { overflow-wrap: anywhere; }
+    }
+}
+h1 { text-wrap: balance; }
+.references a { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<header class="title-block">
+<h1>Much Ado About Nothing: The Zero Cases of Composable Values</h1>
+<p class="authors">Brian Dickens<br><span class="affil">The Revolt Project &middot; revolt.metaeducation.com</span></p>
+<p class="draft">December 2026 discussion draft. Prepared from the project's design record and source code
+with assistance from ChatGPT and Copilot.<br>Revolt examples checked against the interpreter.</p>
+</header>
+
+<section class="abstract">
+<h2>Abstract</h2>
+
+<p>Several operations in a programming language can appear to produce nothing.
+An unsuccessful search selects no candidate. An empty splice contributes no
+items. A completed call returns zero values. A conjunction over zero optional
+checks has nobody to vote. A loop over an empty collection performs no
+iterations. Treating these cases alike can change which branch runs, which
+item a collection contains, or whether a control decision survives composition.</p>
+
+<p>Building on Revolt's isotope model&nbsp;[1] and ghost-busting rule&nbsp;[2],
+we derive the distinctions needed by holding a consumer fixed and varying the
+result supplied to it. Several required states already arise at the smallest
+cardinalities of familiar structures&mdash;an empty splice, an empty pack, a
+singleton pack of null. We show how these states yield a partition law for
+value-returning short-circuit expressions (<code>all</code> and <code>any</code>)
+and let two sequential loops compose into one without losing early exit,
+empty segments, or completed null/void answers. Finally, we mark where
+cardinality stops explaining absence and why counting names for nothing tells
+us little about the complexity of a language.</p>
+</section>
+
+<section>
+<h2><span class="secnum">1</span>The empty middle</h2>
+
+<p>A program builds an expression with an opening and a closing marker.
+Between them it inserts a contribution supplied by a library. The library
+sometimes supplies a list as a single item, sometimes the items of a list,
+and sometimes no items at all. How much of that decision must the
+expression builder know in advance?</p>
+
+<p>In Revolt, square brackets and parentheses construct two kinds of list.
+ENVELOP places its second argument in the middle of the template given
+as its first. Here the stars are data. Read the line after <code>==</code>
+as the resulting structure.</p>
+
+<pre>&gt;&gt; envelop [(* *)] [a b c]
+== [(* [a b c] *)]
+
+&gt;&gt; envelop [(* *)] spread [a b c]
+== [(* a b c *)]
+
+&gt;&gt; envelop [(* *)] spread []
+== [(* *)]
+
+&gt;&gt; envelop [(* *)] []
+== [(* [] *)]</pre>
+
+<p>SPREAD constructs a <em>splice</em>. Its items enter the receiving list
+individually. If a list of length <i>n</i> contributes <i>n</i> items
+when spread, the rule already says what happens at zero. An empty list
+supplied whole, on the other hand, occupies one position.</p>
+
+<p>Revolt names the empty splice NONE. To see what the name denotes, LIFT
+records the result in a form that can itself appear in a list&nbsp;[1].
+The tildes distinguish the recorded splice from an ordinary block.</p>
+
+<pre>&gt;&gt; lift spread []
+== ~[]~
+
+&gt;&gt; lift none
+== ~[]~
+
+&gt;&gt; envelop [(* *)] none
+== [(* *)]</pre>
+
+<p>Giving this case a name costs no new representation. Giving it a role
+in conditional evaluation requires a further decision.</p>
+</section>
+
+<section>
+<h2><span class="secnum">2</span>Selection and cardinality</h2>
+
+<p>A client wants the first available contribution from a list of suppliers.
+A supplier may decline. It may also make a definite decision to supply
+zero items, in which case no later supplier should be consulted. Think
+of a local configuration that deliberately removes all inherited flags.</p>
+
+<p>ANY examines expressions from left to right and takes the first successful
+one. NULL is the false answer. The tag <code>&lt;fallback&gt;</code> is
+an ordinary item. APPEND adds the selected contribution at the end of a
+list. Keep both consumers fixed.</p>
+
+<pre>&gt;&gt; append [a b c] any [null &lt;fallback&gt;]
+== [a b c &lt;fallback&gt;]
+
+&gt;&gt; append [a b c] any [[] &lt;fallback&gt;]
+== [a b c []]
+
+&gt;&gt; append [a b c] any [none &lt;fallback&gt;]
+== [a b c]
+
+&gt;&gt; append [a b c] any [spread [d e] &lt;fallback&gt;]
+== [a b c d e]</pre>
+
+<table>
+<caption>Table&nbsp;1. The two decisions made in the example</caption>
+<tr><th>First candidate</th><th>Does the fallback run?</th><th>Items added</th></tr>
+<tr><td>NULL</td><td>Yes</td><td>The fallback tag</td></tr>
+<tr><td>Empty block</td><td>No</td><td>One empty block</td></tr>
+<tr><td>Empty splice</td><td>No</td><td>Zero</td></tr>
+<tr><td>Two-item splice</td><td>No</td><td>Two words</td></tr>
+</table>
+
+<div class="rule"><p><b>Selection and cardinality are independent.</b> A contribution can
+end the search for an answer and leave the receiving list unchanged.</p></div>
+
+<p>There is a small lower-bound argument here. The first three rows give
+three different lists in the same context. Any encoding that identifies
+two of the candidates before that context sees them must lose an answer
+or provide another input that restores the distinction. This says
+nothing about how many machine tags or reserved words a language needs.</p>
+
+<p>NONE also works as a final default. When two lookups decline, the program
+below supplies an affirmative answer to APPEND. The program has chosen
+a policy for the absence of configuration.</p>
+
+<pre>&gt;&gt; append [a b c] any [null null none]
+== [a b c]
+
+&gt;&gt; lift any [none panic "unexpected fallback"]
+== ~[]~</pre>
+
+<h3>A consumer may refuse the zero case</h3>
+
+<p>REDUCE promises a result position for each expression. It accepts a
+singleton splice, but the same rule rejects an empty splice. A language
+that silently omitted it here would shift every following position.</p>
+
+<pre>&gt;&gt; reduce [spread [a]]
+== [a]
+
+&gt;&gt; reduce [none]
+** PANIC: SPLICE! used in REDUCE w/no predicate must be 1 item</pre>
+
+<p>The identity of a contribution belongs to an operation. An empty splice
+acts as an identity for insertion. It is a successful operand of ANY
+and a cardinality error for ordinary REDUCE&nbsp;[3].</p>
+</section>
+
+<section>
+<h2><span class="secnum">3</span>How many answers did the function give?</h2>
+
+<p>A second family of structures carries multiple return values. A
+<em>pack</em> normally gives up its first member when a caller asks for
+one result. A caller can also unpack several members. LIFT records the
+whole pack. Each member is itself recorded, which accounts for the
+quote marks on the numbers&nbsp;[1, 4].</p>
+
+<pre>&gt;&gt; lift pack [10 20]
+== ~('10 '20)~
+
+&gt;&gt; lift pack [null]
+== ~(~null~)~
+
+&gt;&gt; lift pack []
+== ~()~
+
+&gt;&gt; x: pack []
+** PANIC: Empty PACK! cannot decay to single value</pre>
+
+<p>An empty pack naturally describes a completed computation returning
+zero values. There is no first value to extract. This is exactly the
+wrong behavior for NONE, which must be able to survive selection as a
+single successful contribution.</p>
+
+<h3>Did the branch run?</h3>
+
+<p>Consider implementing ELSE as an independent function. By the time
+it receives its left argument, the preceding conditional has finished.
+The condition might have consumed input. Running it again would be wrong.</p>
+
+<pre>&gt;&gt; lift if null [10]
+== ~
+
+&gt;&gt; lift if okay [()]
+== ~()~
+
+&gt;&gt; lift if okay [null]
+== ~(~null~)~
+
+&gt;&gt; lift if okay [null] else [&lt;fallback&gt;]
+== ~(~null~)~
+
+&gt;&gt; if null [null] else [&lt;fallback&gt;]
+== &lt;fallback&gt;</pre>
+
+<p>A skipped IF gives a light void, recorded as a bare tilde. The empty
+group <code>()</code> gives light void too, but IF knows that its branch
+ran. It reports an empty pack, called <em>heavy void</em>. A branch
+that ran and gave NULL comes back as a singleton pack of NULL, called
+<em>heavy null</em>. ELSE can inspect this answer before an ordinary
+assignment takes its first member.</p>
+
+<pre>x: if okay [null]
+assert [x = null]</pre>
+
+<p>Heavy null is a singleton case. It is useful precisely because one
+answer containing NULL differs from zero answers. The pack buys the
+receiver time to make a decision before the two ways of obtaining
+NULL become indistinguishable. A separate sequencing rule determines
+when a light void may leave an earlier answer in force&nbsp;[2].</p>
+</section>
+
+<section>
+<h2><span class="secnum">4</span>Abstention in short-circuit expressions</h2>
+
+<p>A Boolean conjunction can be divided into groups without changing its
+answer, even if some groups are empty. Many languages let conjunction
+return the last successful operand. The same regrouping can then replace
+a position, a file handle, or a tuple of results with Boolean true.</p>
+
+<p>In Common Lisp, <code>(and 304)</code> returns 304. The empty
+conjunction <code>(and)</code> returns T. Consequently
+<code>(and 304 (and))</code> returns T&nbsp;[5]. The two expressions
+agree as conditions and disagree as answers. For a conjunction that
+selects its last successful operand, no fixed successful value can be
+a right identity once there are two distinguishable successes.</p>
+
+<div class="rule"><p><b>Identity for which observation?</b> An identity for the truth of a
+result need not preserve the result that supplied that truth.</p></div>
+
+<h3>Abstention as a light void</h3>
+
+<p>In Revolt, ALL stops at the first false result (NULL) and otherwise
+returns its last contribution. ANY stops at the first true result and
+otherwise returns NULL. A number such as 304 is true; the conventional
+affirmative answer is OKAY. Both empty forms abstain with a light void.</p>
+
+<pre>&gt;&gt; lift all []
+== ~
+
+&gt;&gt; lift any []
+== ~
+
+&gt;&gt; lift any [null]
+== ~null~
+
+&gt;&gt; lift any [comment "check disabled"]
+== ~</pre>
+
+<p>The last two calls both reach the end without finding a success. Only
+one tested a candidate. COMMENT runs and vanishes, so emptiness is a
+property of the evaluation rather than the source token count. Because
+silently reusing an earlier answer is dangerous, Revolt requires
+permission via standalone <code>^</code> (the vanishable identity
+function)&nbsp;[2] before an inner ALL or ANY may abstain inside an
+outer one:</p>
+
+<pre>&gt;&gt; all [304 all []]
+** PANIC: Empty PACK! cannot decay to single value
+
+&gt;&gt; all [304 ^ all []]
+== 304
+
+&gt;&gt; all [^ all [] 304]
+== 304
+
+&gt;&gt; lift all [304 okay]
+== ~okay~</pre>
+
+<h3>A partition law</h3>
+
+<p>Write <i>E</i> for permitted abstention, <i>F</i> for the single
+negative answer NULL, and <i>S(x)</i> for a successful answer carrying
+<i>x</i>. Table&nbsp;2 gives the composition rules for ALL and ANY, with
+the right side evaluated on demand.</p>
+
+<table>
+<caption>Table&nbsp;2. Combining two summaries, with the right side evaluated on demand</caption>
+<tr><th>Left summary</th><th>ALL</th><th>ANY</th></tr>
+<tr><td><i>E</i></td><td>Take the right summary</td><td>Take the right summary</td></tr>
+<tr><td><i>F</i></td><td>Stop with <i>F</i></td><td>Take the right, keeping <i>F</i> if it abstains</td></tr>
+<tr><td><i>S(x)</i></td><td>Take the right, keeping <i>S(x)</i> if it abstains</td><td>Stop with <i>S(x)</i></td></tr>
+</table>
+
+<p>Write <i>A</i> for either operation. A vertical bar separates
+subsequences at an existing step boundary.</p>
+
+<div class="rule"><p><b>Partition law.</b> <i>A(X | Y)</i> and <i>A(^A(X), ^A(Y))</i>
+reach the same original steps in the same order and return the same
+summary. Either part may be empty.</p></div>
+
+<p><b>Proof.</b> For ALL, a negative in <i>X</i> terminates both executions
+at that negative; otherwise both enter <i>Y</i>, where a negative stops
+both, a contribution gives the last contribution in <i>Y</i>, and
+abstention falls back to the last contribution in <i>X</i> (or <i>E</i>
+if both abstain). For ANY, the first success in <i>X</i> ends both;
+failing that, both search <i>Y</i>, returning <i>F</i> if either part
+contributed and <i>E</i> otherwise. These are exactly the entries of
+Table&nbsp;2.</p>
+
+<pre>&gt;&gt; lift any [^ any [null] ^ any []]
+== ~null~
+
+&gt;&gt; lift all [^ all [pack [10 20]] ^ all []]
+== ~('10 '20)~
+
+&gt;&gt; any [^ any [304] ^ any [panic "too far"]]
+== 304</pre>
+
+<p>PACK bundles multiple results; the middle example verifies that the
+second result survives, not just truthiness. Enumerating all sequences
+of length 0&ndash;3 over six expressions (<code>null</code>, <code>okay</code>,
+<code>&lt;a&gt;</code>, <code>none</code>, <code>pack [1 2]</code>, and
+<code>ghost</code>) across every cut yielded 1,970 comparisons, all in
+agreement.</p>
+
+<h3>Mixing ALL and ANY</h3>
+
+<p>A plausible cheaper design returns NULL from an empty ANY&nbsp;[6].
+That fails the moment a disjunction sits inside a conjunction. An empty
+group of alternatives imposes no requirement; a group where every
+alternative fails must veto the computation.</p>
+
+<pre>&gt;&gt; lift all [&lt;previous&gt; ^ any []]
+== '&lt;previous&gt;
+
+&gt;&gt; lift all [&lt;previous&gt; ^ any [null]]
+== ~null~
+
+&gt;&gt; lift all [&lt;previous&gt; ^ any [none]]
+== ~[]~
+
+&gt;&gt; any [^ all [] &lt;fallback&gt;]
+== &lt;fallback&gt;
+
+&gt;&gt; lift any [^ all [okay] &lt;fallback&gt;]
+== ~okay~</pre>
+
+<p>With no candidates, ANY abstains. With one negative candidate, it
+reports negative. With NONE, it reports success and displaces the
+previous answer. The splice that adds nothing to a list has just
+replaced a previous result in a sequence.</p>
+
+<h3>When a decision is required</h3>
+
+<p>When a conditional demands a Boolean decision from an empty computation
+in which nobody voted, Revolt refuses to guess. Callers wanting
+conventional Boolean defaults place OKAY at the <b>start</b> of ALL
+and NULL at the start of ANY, preserving any real payload that follows.</p>
+
+<pre>&gt;&gt; if (all [^ any [] ^ all []]) [&lt;admit&gt;]
+** PANIC: Cannot decay VOID! to a stable value
+
+&gt;&gt; lift all [okay ^ all []]
+== ~okay~
+
+&gt;&gt; all [okay ^ all [304]]
+== 304
+
+&gt;&gt; lift any [null ^ any []]
+== ~null~</pre>
+</section>
+
+<section>
+<h2><span class="secnum">5</span>Composing loops</h2>
+
+<p>The same zero-case discipline lets a library compose two sequential
+loops so they behave like one. Suppose a log reader traverses yesterday's
+file and then today's. If yesterday's body breaks on the last entry,
+today's file must not be read. If today's file is empty, yesterday's
+answer must survive. And if today's body ran and returned nothing, that
+must supersede yesterday's answer.</p>
+
+<p>A loop segment has three outcomes: <b>Skipped</b> (no iterations),
+<b>Broken</b> (terminated by <code>break</code>), or
+<b>Completed(<i>r</i>)</b> (last iteration left <i>r</i>). Revolt's
+<code>for-each</code> exposes all three through its lifted result&nbsp;[1, 2]:</p>
+
+<pre>&gt;&gt; lift for-each 'x [] [10]
+== ~
+
+&gt;&gt; lift for-each 'x [1] [break]
+== ~null~
+
+&gt;&gt; lift for-each 'x [1] [null]
+== ~(~null~)~
+
+&gt;&gt; lift for-each 'x [1] [()]
+== ~()~
+
+&gt;&gt; lift for-each 'x [1] [pack [10 20]]
+== ~('10 '20)~</pre>
+
+<p>Light void announces Skipped. Light null announces Broken. Heavy null
+(<code>~(~null~)~</code>) and heavy void (<code>~()~</code>) protect
+ordinary completed answers from colliding with those two loop signals.</p>
+
+<h3>Building FOR-BOTH</h3>
+
+<p>Using ALL from Section&nbsp;4, two loops compose directly in ordinary
+user code&nbsp;[7]. LIFT* records completed answers as truthy data while
+letting light null and light void pass through to ALL; UNLIFT* restores
+them afterward.</p>
+
+<pre>for-both: lambda [@(var) blk1 blk2 body] [
+    unlift* all [
+        ^ lift* for-each (var) blk1 body
+        ^ lift* for-each (var) blk2 body
+    ]
+]</pre>
+
+<table>
+<caption>Table&nbsp;3. Following a segment through FOR-BOTH</caption>
+<tr><th>FOR-EACH</th><th>After LIFT*</th><th>Effect inside ALL</th></tr>
+<tr><td>Light void</td><td>Light void</td><td>Explicit <code>^</code> permits omission</td></tr>
+<tr><td>Light null</td><td>Light null</td><td>Stop before the second loop</td></tr>
+<tr><td>Heavy null</td><td><code>~(~null~)~</code></td><td>Keep a successful record</td></tr>
+<tr><td>Heavy void</td><td><code>~()~</code></td><td>Keep a successful record</td></tr>
+<tr><td>Two results</td><td><code>~('10 '20)~</code></td><td>Keep both in one record</td></tr>
+</table>
+
+<pre>&gt;&gt; for-both 'x [1 2] [] [x * 10]
+== 20
+
+&gt;&gt; lift for-both 'x [1] [] [pack [x 20]]
+== ~('1 '20)~
+
+&gt;&gt; lift for-both 'x [] [] [panic "unreachable"]
+== ~
+
+&gt;&gt; for-both 'x [1] [2] [either x = 1 [null] [&lt;ran&gt;]]
+== &lt;ran&gt;</pre>
+
+<p>A <code>break</code> stops the first loop and yields light null,
+which stops ALL before the second loop runs. A <code>return</code> in
+the client's body targets the client's function directly via lexical
+binding (<em>definitional return</em>), so the wrapper needs no special
+case for it.</p>
+
+<pre>seen: copy []
+assert [null = for-both 'x [1 2] [3 4] [
+    append seen x
+    if x = 2 [break]
+]]
+assert [seen = [1 2]]
+
+find-large: func [a b] [
+    for-both 'x a b [if x &gt; 10 [return x]]
+    return null
+]
+assert [12 = find-large [1 12] [20]]
+assert [20 = find-large [1 2] [20]]
+assert [null = find-large [1 2] []]</pre>
+
+<h3>Moving the cut</h3>
+
+<p>Comparing a single traversal of <code>[1 2 3]</code> against
+FOR-BOTH at all four cuts across ordinary results, <code>null</code>,
+<code>()</code>, <code>none</code>, <code>pack [x 20]</code>,
+<code>break</code>, <code>continue</code>, <code>return</code>, and
+trailing <code>comment</code> produced 40 matching visit lists and
+lifted results. The equivalence breaks only when a body observes the
+identity of a fresh loop variable itself:</p>
+
+<pre>&gt;&gt; refs: copy []
+&gt;&gt; for-each 'x [1 2 3] [append refs $x]
+&gt;&gt; get first refs
+== 3
+
+&gt;&gt; clear refs
+&gt;&gt; for-both 'x [1] [2 3] [append refs $x]
+&gt;&gt; get first refs
+== 1</pre>
+
+<p>Supplying an existing variable via <code>[$x]</code> restores
+identity across the cut, at the cost of making the final assignment
+visible to the caller. The composition law governs visits and outcomes,
+not fresh-binding identity.</p>
+</section>
+
+<section>
+<h2><span class="secnum">6</span>Where the explanation stops</h2>
+
+<p>There is a temptation to classify every absence as a zero. Three
+other cases in Revolt show the limits of that explanation.</p>
+
+<p><b>A blank occupies a position.</b> In a delimited sequence a missing
+endpoint is represented by BLANK!, printed as a comma in a block.
+The quote supplies the sequence as data. AS exposes its elements&nbsp;[8].</p>
+
+<pre>&gt;&gt; as block! '/a
+== [, a]
+
+&gt;&gt; as block! 'a/
+== [a,]
+
+&gt;&gt; length of [a, b]
+== 3</pre>
+
+<p><b>A discarded value can carry a reason.</b> TRASH! is a deliberately
+unusable result. A variable can record why it should no longer be read.
+A later ordinary read reports that explanation&nbsp;[8].</p>
+
+<pre>state: ~&lt;reader closed&gt;~
+assert [trash? ^state]</pre>
+
+<p><b>An unfilled argument concerns a location.</b> A slot may be waiting
+for an argument that could itself be NULL, NONE or a void. Counting
+members of the supplied value cannot tell us whether there was a
+supply in the first place. Revolt provides a separate query on the
+slot&nbsp;[8].</p>
+
+<p>These cases belong in an account of absence because a programmer can
+ask about them independently. Only some are consequences of cardinality.</p>
+</section>
+
+<section>
+<h2><span class="secnum">7</span>Related work</h2>
+
+<p><b>Spread and truthiness.</b> JavaScript can spread an empty array to
+contribute no elements&nbsp;[9], and arrays are truthy. The additional
+requirement in Section&nbsp;2 is that an intermediary (ANY) select
+between an intact array and a request to splice one without inspecting
+its decision. Revolt lets the selected result carry that instruction
+through ANY to an unchanged APPEND.</p>
+
+<p><b>Present-but-empty values.</b> Common Lisp's GETHASH returns a
+second value saying whether a key was present even when the primary
+value equals the default&nbsp;[10]. Julia's <code>Some(nothing)</code>
+represents a present value that is itself <code>nothing</code>&nbsp;[11].
+Revolt's heavy null uses a singleton pack for the same purpose until
+a consumer elects to take one value.</p>
+
+<p><b>Short-circuit identities.</b> Python's <code>all</code> and
+<code>any</code> return Booleans, so <code>True</code> and
+<code>False</code> are exact identities&nbsp;[12]. Common Lisp's AND
+and OR return operands and therefore sacrifice right-identity for
+non-Boolean payloads&nbsp;[5]. PostgreSQL's Boolean aggregates return
+SQL NULL over zero rows&nbsp;[13]&mdash;a close precedent for separating
+no-input from false. Revolt additionally lets a caller authorize
+omission of that abstention while an enclosing expression is still
+choosing which operands to evaluate.</p>
+
+<p><b>Composable control.</b> Common Lisp's <code>RETURN-FROM</code>
+targets a lexically enclosing block and carries multiple values&nbsp;[14].
+Clojure's transducer protocol propagates early termination via a
+<code>reduced</code> wrapper&nbsp;[15]. Rust's <code>ControlFlow</code>
+distinguishes <code>Break</code> from <code>Continue</code> with data
+on either path&nbsp;[16]. Revolt exports the same three facts (Skipped,
+Broken, Completed) using its existing zero-case values so ALL itself
+can compose two loops.</p>
+</section>
+
+<section>
+<h2><span class="secnum">8</span>Conclusion</h2>
+
+<p>A supplier can decline, contribute an empty container, or positively
+request an empty insertion. A short-circuit group can have no votes. A
+loop segment can perform zero iterations, break early, or finish with
+nothing. Before inventing a new sentinel for each case, it is worth
+asking what the smallest instances of existing structures already say
+&mdash;and then feeding them through a second consumer. The second
+consumer exposes every distinction the first was happy to forget.</p>
+</section>
+
+<section class="references">
+<h2>References</h2>
+<ol>
+<li>B. Dickens. <a href="https://revolt.metaeducation.com/assets/papers/isotopes.pdf"><i>Quotation Below Zero: Isotopes and the Lifting Ladder</i></a>. Draft, 2026.</li>
+<li>B. Dickens. <a href="https://revolt.metaeducation.com/assets/papers/ghost-busting.pdf"><i>Ghost Busting: Safe Vanishing Through Value Isotopes</i></a>. Draft, 2026.</li>
+<li>Revolt documentation. <a href="https://revolt.metaeducation.com/docs/datatypes/splice/">SPLICE!</a> and <a href="https://revolt.metaeducation.com/docs/natives/reduce/">REDUCE</a>. See also <code>tests/series/envelop.test.r</code>.</li>
+<li>Revolt documentation. <a href="https://revolt.metaeducation.com/docs/datatypes/pack/">PACK!</a> and <a href="https://revolt.metaeducation.com/docs/natives/else/">ELSE</a>.</li>
+<li><i>Common Lisp HyperSpec</i>. <a href="https://www.lispworks.com/documentation/HyperSpec/Body/m_and.htm">AND</a> and <a href="https://www.lispworks.com/documentation/HyperSpec/Body/m_or.htm">OR</a>.</li>
+<li>Revolt source, revision <code>7aca4ef67</code>. <code>src/core/natives/n-control.c</code>, <code>Any_All_None_Native_Core</code>. See also the <a href="https://github.com/red/REP/issues/85">Red discussion of empty inputs</a>.</li>
+<li>Revolt documentation. <a href="https://revolt.metaeducation.com/docs/concepts/definitionality/">Definitionality</a>. See also <code>tests/loops/examples/for-both.loops.test.r</code> and <code>src/core/types/t-quoted.c</code> at revision <code>7aca4ef67</code>.</li>
+<li>Revolt documentation. <a href="https://revolt.metaeducation.com/docs/datatypes/sequences/">Sequences</a>, <a href="https://revolt.metaeducation.com/docs/datatypes/trash/">TRASH!</a> and <a href="https://revolt.metaeducation.com/docs/datatypes/frame/">FRAME!</a>.</li>
+<li>MDN Web Docs. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax">Spread syntax</a> and <a href="https://developer.mozilla.org/en-US/docs/Glossary/Truthy">Truthy</a>.</li>
+<li><i>Common Lisp HyperSpec</i>. <a href="https://www.lispworks.com/documentation/HyperSpec/Body/f_gethas.htm">GETHASH</a>.</li>
+<li>Julia documentation. <a href="https://docs.julialang.org/en/v1/base/base/#Base.Some">Some</a>.</li>
+<li>Python documentation. <a href="https://docs.python.org/3/library/functions.html#all">Built-in functions, all and any</a>.</li>
+<li>PostgreSQL documentation. <a href="https://www.postgresql.org/docs/current/functions-aggregate.html">Aggregate functions</a>, including <code>bool_and</code> and <code>bool_or</code>.</li>
+<li><i>Common Lisp HyperSpec</i>. <a href="https://www.lispworks.com/documentation/HyperSpec/Body/s_ret_fr.htm">RETURN-FROM</a>.</li>
+<li>Clojure reference. <a href="https://clojure.org/reference/transducers">Transducers</a>, early termination.</li>
+<li>Rust standard library. <a href="https://doc.rust-lang.org/std/ops/enum.ControlFlow.html">ControlFlow</a>.</li>
+</ol>
+</section>
+
+</body>
+</html>

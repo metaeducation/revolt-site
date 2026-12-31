@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whose Error Is It? Definitional Failure in a Dynamic Language</title>
+<link rel="stylesheet" href="../paper.css">
+<style>
+caption { margin: 0.5em auto; font-size: 9.5pt; font-weight: bold; caption-side: top; }
+td code, th code { white-space: nowrap; }
+a { color: inherit; text-decoration-thickness: 0.5pt; text-underline-offset: 0.12em; }
+.rule, blockquote, tr { break-inside: avoid; }
+table { max-width: 100%; }
+@page {
+    margin: 0.77in 1in;
+    @bottom-center { content: counter(page); font: 9pt Cambria, Georgia, serif; }
+}
+@media print {
+    html { line-height: 1.33; }
+    pre { line-height: 1.22; }
+    p { widows: 2; orphans: 2; }
+    .references li { break-inside: avoid; }
+}
+@media screen {
+    body { margin: 2em auto; padding: 0 1em; max-width: 46em; }
+    @media (max-width: 600px) {
+        .abstract, .rule, blockquote { margin-inline: 0; }
+        p { text-align: left; }
+        table { display: block; overflow-x: auto; }
+        pre, .rule { overflow-wrap: anywhere; }
+    }
+}
+h1 { text-wrap: balance; }
+.references a { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<header class="title-block">
+<h1>Whose Error Is It? Definitional Failure in a Dynamic Language</h1>
+<p class="authors">Brian Dickens<br><span class="affil">The Revolt Project &middot; revolt.metaeducation.com</span></p>
+<p class="draft">December 2026 discussion draft. Prepared with ChatGPT from the project's design record and source code.<br>Revolt examples checked against the interpreter.</p>
+</header>
+
+<section class="abstract">
+<h2>Abstract</h2>
+
+<p>When a caller asks whether an operation failed, a handler covering its
+entire execution may also intercept unrelated mistakes in its implementation.
+A returned error narrows the question, but a caller may simply discard it.
+We examine a design in which a function determines which failures reach
+its caller and an evaluator checks the use of each delivered failure.</p>
+
+<p>A single change in the position of a handler separates three operations
+often treated together. A program can preserve a failure, acknowledge its
+delivery, and later propagate it. The distinction permits inspection and
+replay while retaining a local check against accidental omission. It also
+limits which apparently innocent refactorings preserve behavior.</p>
+
+</section>
+
+<section>
+<h2><span class="secnum">1</span>A handler with a question to answer</h2>
+
+<p>A settings reader accepts a missing configuration file. Its caller wants
+to proceed with defaults in that case. The reader itself uses a second
+file to interpret the first. Suppose that second file disappears. Should
+the same handler silently select defaults?</p>
+
+<p>Even a handler restricted to a single exception class can face this
+problem. Both opens can report the same kind of exception. A handler
+can inspect a path or the reader can translate exceptions. Either way
+the implementation must communicate which failures belong to the
+operation the caller requested.</p>
+
+<p>Call a failure <em>definitional</em> when offering it for recovery is
+part of the result contract of the operation. A caller may then ask
+a local question. Did this call return a failure? There remains a
+second problem. What happens if the caller forgets to ask?</p>
+
+</section>
+
+<section>
+<h2><span class="secnum">2</span>One division, two interfaces</h2>
+
+<p>In Revolt, <code>func [a b] [...]</code> constructs a function with two
+parameters. A colon assigns the preceding name. LET introduces a local
+variable. RETURN transfers a result to the caller. Consider two ways
+of naming the quotient.</p>
+
+<pre>ratio: func [a b] [
+    return a / b
+]
+via-local: func [a b] [
+    let result: a / b
+    return result
+]</pre>
+
+<pre>&gt;&gt; ratio 6 2
+== 3
+
+&gt;&gt; via-local 6 2
+== 3
+
+&gt;&gt; ratio 1 0
+** Failure: attempt to divide by zero
+
+&gt;&gt; via-local 1 0
+** PANIC: attempt to divide by zero</pre>
+
+<p>The console reports two different outcomes with the same message.
+A <em>failure</em> is a result available to a consumer. A <em>panic</em>
+interrupts ordinary evaluation. TRY transforms a failure into NULL and
+passes successful results through. The console prints <code>==</code>
+before a result. LIFT records a special result between tildes for
+inspection&nbsp;[1].</p>
+
+<pre>&gt;&gt; lift try ratio 1 0
+== ~null~
+
+&gt;&gt; try via-local 1 0
+** PANIC: attempt to divide by zero</pre>
+
+<p>In RATIO the division's result goes straight to RETURN. In VIA-LOCAL
+an ordinary assignment declines to store the failure and passes it on.
+The sequence is about to move to another step with the failure still
+unhandled. The evaluator stops before it runs RETURN. The outer TRY
+never receives a failure to transform&nbsp;[2].</p>
+
+<p>The distinction imposes a real cost. Introducing a temporary variable
+can change an interface. If the intent is to forward a failed division
+immediately, the author can say so with TRAP.</p>
+
+<pre>checked-ratio: func [a b] [
+    let result: trap a / b
+    return result
+]
+assert ['zero-divide = (rescue [checked-ratio 1 0]).id]
+assert [3 = checked-ratio 6 2]</pre>
+
+<p>TRAP uses the RETURN in scope where it is written&nbsp;[3]. A failure
+leaves the function immediately. On success, LET gets the quotient.
+RESCUE here obtains the error object of the returned failure so the
+test can check its identifier.</p>
+
+</section>
+
+<section>
+<h2><span class="secnum">3</span>What exactly did TRY handle?</h2>
+
+<p>The previous example offers an early exit. What if the function has
+work to do before deciding what to return? In Revolt the prefix
+<code>^</code> on a variable permits an exact write or read, including
+a result that an ordinary variable cannot retain. The operation is
+called <em>meta</em> access&nbsp;[4].</p>
+
+<pre>preserve: func [a b] [
+    try let ^result: a / b
+    return ^result
+]
+substitute: func [a b] [
+    let ^result: try a / b
+    return ^result
+]</pre>
+
+<p>Only the position of TRY has changed. Read the first expression as
+TRY applied to the result of an assignment. Read the second as an
+assignment of the result of TRY.</p>
+
+<pre>&gt;&gt; preserve 1 0
+** Failure: attempt to divide by zero
+
+&gt;&gt; lift substitute 1 0
+== ~null~
+
+&gt;&gt; preserve 6 2
+== 3
+
+&gt;&gt; substitute 6 2
+== 3</pre>
+
+<p>An assignment makes two things observable. It can change a location
+and it produces an expression result. We can inspect those observations
+separately, without either function.</p>
+
+<pre>&gt;&gt; lift try ^saved: 1 / 0
+== ~null~
+
+&gt;&gt; lift failure? ^saved
+== ~okay~
+
+&gt;&gt; lift ^saved: try 1 / 0
+== ~null~
+
+&gt;&gt; lift failure? ^saved
+== ~null~</pre>
+
+<p>Both expressions deliver NULL to LIFT. After the first one the variable
+still contains a failure. After the second it contains NULL. An optimizer
+observing just the result of the assignment and its handler would miss
+the difference.</p>
+
+<p>Remove TRY altogether. Does the exact write alone count as handling
+the failure? We can check even after the evaluator has stopped, because
+the destination here remains accessible from the console.</p>
+
+<pre>&gt;&gt; eval [^saved: 1 / 0 &lt;unreached&gt;]
+** PANIC: attempt to divide by zero
+
+&gt;&gt; lift failure? ^saved
+== ~okay~</pre>
+
+<table>
+<caption>Table&nbsp;1. Following a division by zero through one step</caption>
+<tr><th>Expression</th><th>Stored locally</th><th>Step delivers</th><th>Can evaluation continue?</th></tr>
+<tr><td><code>let r: a / b</code></td><td>No quotient</td><td>Failure</td><td>No, if unhandled</td></tr>
+<tr><td><code>let ^r: a / b</code></td><td>Failure</td><td>Failure</td><td>No, if unhandled</td></tr>
+<tr><td><code>try let ^r: a / b</code></td><td>Failure</td><td>NULL</td><td>Yes</td></tr>
+<tr><td><code>let ^r: try a / b</code></td><td>NULL</td><td>NULL</td><td>Yes</td></tr>
+</table>
+
+<div class="rule"><p><b>Delivery rule.</b> An ordinary sequence cannot advance past a step
+delivering an unhandled failure. Storing the failure does not discharge
+that obligation. Handling the delivery leaves an already stored failure
+available for another use.</p></div>
+
+<p>This is a rule about a sequence advancing. A final result still needs
+a consumer, which might be RETURN, a handler, or the console. Merely
+obtaining permission to store a failure does not choose that consumer.</p>
+
+</section>
+
+<section>
+<h2><span class="secnum">4</span>A second delivery</h2>
+
+<p>The following function reports whether it saw a failure before returning
+the original result. Its caller may decide independently what to do.
+The first parameter is a block of executable code. EVAL runs it.
+APPEND adds a record to a caller-supplied list.</p>
+
+<pre>observe: func [code log] [
+    try let ^answer: eval code
+    append log either failure? ^answer [&lt;failed&gt;] [&lt;passed&gt;]
+    return ^answer
+]
+events: copy []
+assert [null = try observe [1 / 0] events]
+assert [3 = observe [6 / 2] events]
+assert [events = [&lt;failed&gt; &lt;passed&gt;]]</pre>
+
+<p>There is no permanent "handled" bit attached to the saved failure.
+A later read presents the consumer with the same choice. This also
+explains why moving the handler inside the assignment would break the
+observer. A genuine NULL and a substituted NULL would have become
+indistinguishable by the time the observer asked.</p>
+
+<h3>Recording a failure as ordinary data</h3>
+
+<p>An error object describes a problem. A failure asks for attention.
+In the implementation examined here, an ordinary pack of multiple
+results stores each member lifted. A failure uses one plain error
+object in a pack. A pack constructed in the usual way from the very
+same object has a different representation&nbsp;[2].</p>
+
+<pre>e: make error! "missing settings"
+assert [not failure? pack [e]]
+assert [failure? fail e]
+record: lift fail e
+assert [error? first unquasi record]
+assert [failure? unlift record]</pre>
+
+<p>LIFT yields data that can go in an ordinary list. UNLIFT restores a
+failure, with all the consequences of presenting one to a new consumer.
+The earlier example with <code>^answer</code> did not require this
+conversion. It kept the failure in a variable throughout.</p>
+
+</section>
+
+<section>
+<h2><span class="secnum">5</span>Limits and comparisons</h2>
+
+<p>Python's handlers can intercept matching exceptions arising in indirectly
+called functions&nbsp;[5]. Exception classes, small protected regions
+and translation at API boundaries give authors tools to express intent.
+Two missing files of the same class illustrate why the boundary matters
+even when handlers are selective.</p>
+
+<p>Rust's Result distinguishes success from error in a type. The question
+mark operator supports early propagation, and discarding an unused
+Result normally attracts a compiler warning&nbsp;[6]. TRAP serves a
+similar purpose during evaluation. Revolt can also receive an ordinary
+successful value without a success wrapper, then apply the delivery
+check when a failure actually arrives. An unexecuted path gets no such
+check.</p>
+
+<p>There is no guarantee that the programmer made a wise recovery decision.
+TRY can intentionally suppress a returned failure. A wrapper can forward
+a mistake by returning it. A program can lose the difference between
+missing settings and corrupt settings by mapping both to NULL. The
+evaluator checks the handoff, while the author defines the contract.
+A separate recovery facility used by the console and test harness can
+intercept panics outside ordinary failure handling&nbsp;[2].</p>
+
+</section>
+
+<section>
+<h2><span class="secnum">6</span>Conclusion</h2>
+
+<p>In the settings reader, the author can forward the failure of the
+optional open while treating a missing implementation resource as a
+broken prerequisite. At the call site both choices are visible in the
+same place, the delivery of the reader's result. Moving TRY across an
+assignment shows why preservation, acknowledgment and propagation must
+be specified separately. The reader can log a failure, release its
+resources, and return the same failure to the program that asked for
+the settings.</p>
+</section>
+
+<section class="references">
+<h2>References</h2>
+<ol>
+<li>B. Dickens. <a href="https://revolt.metaeducation.com/assets/papers/isotopes.pdf"><i>Quotation Below Zero: Isotopes and the Lifting Ladder</i></a>. Draft, 2026.</li>
+<li>Revolt documentation. <a href="https://revolt.metaeducation.com/docs/concepts/failure/">Failure</a>. See the evaluator at revision <code>7aca4ef67</code> and the discussion of failure packs in [1].</li>
+<li>Revolt documentation. <a href="https://revolt.metaeducation.com/docs/natives/trap/">TRAP</a> and <a href="https://revolt.metaeducation.com/docs/concepts/definitionality/">Definitionality</a>.</li>
+<li>Revolt documentation. <a href="https://revolt.metaeducation.com/docs/datatypes/metaform/">Meta parameters and variables</a>.</li>
+<li>Python tutorial. <a href="https://docs.python.org/3/tutorial/errors.html#handling-exceptions">Handling exceptions</a>.</li>
+<li>Rust standard library. <a href="https://doc.rust-lang.org/std/result/">Result, propagation and unused results</a>.</li>
+</ol>
+</section>
+
+</body>
+</html>
